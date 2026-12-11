@@ -1,19 +1,25 @@
 diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
 --- a/apps/web/src/components/sidebar/SidebarUsageRings.tsx
 +++ b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
-@@ -76,6 +76,25 @@
+@@ -76,6 +76,31 @@
    };
  }
  
++/** Used share at which a window counts as spent; the rounded "1% left" is too little to use. */
++const SPENT_PERCENT = 99;
++
 +/**
-+ * A spent window blocks further use until its reset. T3 keeps the last reading until it checks
-+ * again, so a window whose reset time has passed no longer counts as blocking.
++ * A spent window blocks further use until its reset. Judged on each member's unrounded reading,
++ * since the pooled percentage is rounded. T3 keeps the last reading until it checks again, so a
++ * window whose reset time has passed no longer counts as blocking.
 + */
 +function blocksUse(window: LimitPoolWindow | undefined, now: number): boolean {
-+  if (!window || window.remainingPercent > 0) return false;
++  if (!window || window.members.length === 0) return false;
 +  return window.members.every((member) => {
 +    const resetsAt = Date.parse(member.window.resetsAt ?? "");
-+    return !Number.isFinite(resetsAt) || resetsAt > now;
++    return (
++      member.window.usedPercent >= SPENT_PERCENT && (!Number.isFinite(resetsAt) || resetsAt > now)
++    );
 +  });
 +}
 +
@@ -27,7 +33,7 @@ diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/sr
  /** Account or provider limits, recomputed live; `now` ticks once a minute. */
  export function useSidebarUsage(): {
    readonly summaries: readonly UsageSummary[];
-@@ -100,7 +119,7 @@
+@@ -100,7 +125,7 @@
      const summary = summarize(pool);
      return summary ? [summary] : [];
    });

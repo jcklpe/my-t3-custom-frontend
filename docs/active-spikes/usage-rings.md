@@ -20,13 +20,11 @@ User decisions:
 - Claude and Codex show one ring per account instead of one pooled ring per provider.
 - School accounts get a burnt-orange provider logo. They are recognized by a display name containing "School" or "UT".
 - A spend-capped account gets a ring charting its monthly spend.
-- A ring auto-hides while its account or provider is used up, whether by session, weekly or spend limit.
+- A ring auto-hides while its account or provider is used up, whether by session, weekly or spend limit. A used-up account disappears entirely, with no placeholder: not usable means out of sight.
 
 Implementation choices:
 - Each behavior is its own patch (`z-account-usage-rings`, `z2-spend-usage-ring`, `z3-hide-exhausted-usage`), applied in filename order after the inherited `minimal-usage-display.patch`, so one can be dropped when an upstream release breaks it.
 - The spend ring is a single full circle, filling clockwise from 12 o'clock, so it reads differently from the two-half session/weekly meter. It appears only when an account reports no session or weekly window. On a personal Claude plan the monthly spend figure is optional extra usage, and spending it does not block the plan's own quota.
+- A window counts as spent at 99% or more used, judged on each account's unrounded reading. The pooled percentage is rounded, so Antigravity's Gemini weekly quota at 0.86% left showed as "1% left" and stayed visible under an exactly-0% rule.
 - A spent window hides its ring only while its reset time is still in the future or unknown. T3 keeps the last reading until it checks again, so a ring reappears once its reset time passes, even before fresh numbers arrive.
 - T3 already suppresses a Claude or Codex session window when the account's weekly window is spent, so the session half alone is enough to catch a weekly block.
-
-## Open questions
-- Whether a hidden account should leave any trace in the sidebar, such as a dimmed ring, is unsettled. Currently it disappears entirely.
