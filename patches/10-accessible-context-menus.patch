@@ -1,0 +1,33 @@
+diff --git a/apps/web/src/localApi.ts b/apps/web/src/localApi.ts
+--- a/apps/web/src/localApi.ts
++++ b/apps/web/src/localApi.ts
+@@ -54,16 +54,10 @@
+         position?: { x: number; y: number },
+         source?: ContextMenuSource,
+       ): Promise<T | null> => {
+-        if (window.desktopBridge) {
+-          return window.desktopBridge.showContextMenu(items, position, source) as Promise<T | null>;
+-        }
+         return showContextMenuFallback(items, position, source);
+       },
+-      // Unlike native menus, the DOM fallback needs dismissal when underlying state disappears.
+       close: async () => {
+-        if (!window.desktopBridge) {
+-          dismissContextMenu();
+-        }
++        dismissContextMenu();
+       },
+     },
+     persistence: {
+diff --git a/apps/web/src/contextMenuFallback.ts b/apps/web/src/contextMenuFallback.ts
+--- a/apps/web/src/contextMenuFallback.ts
++++ b/apps/web/src/contextMenuFallback.ts
+@@ -489,7 +489,7 @@
+             ? `${rowBase} text-destructive-foreground hover:bg-destructive/10 hover:text-destructive-foreground`
+             : `${rowBase} text-foreground hover:bg-accent hover:text-accent-foreground`;
+         button.style.cssText =
+-          "display:flex;width:100%;min-height:1.75rem;align-items:center;gap:0.5rem;border:0;border-radius:var(--radius-sm);background:transparent;padding:0.25rem 0.5rem;color:var(--contrast-foreground);font-family:var(--font-sans,system-ui,sans-serif);font-size:0.875rem;line-height:1.25rem;text-align:left;cursor:default;";
++          "display:flex;width:100%;min-height:max(24px,1.75rem);align-items:center;gap:0.5rem;border:0;border-radius:var(--radius-sm);background:transparent;padding:0.25rem 0.5rem;color:var(--contrast-foreground);font-family:var(--font-sans,system-ui,sans-serif);font-size:0.875rem;line-height:1.25rem;text-align:left;cursor:default;";
+         if (isLeafDestructive) {
+           button.style.color = "var(--destructive-foreground)";
+         }

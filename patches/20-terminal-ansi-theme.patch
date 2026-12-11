@@ -1,0 +1,15 @@
+diff --git a/apps/web/src/components/ThreadTerminalDrawer.tsx b/apps/web/src/components/ThreadTerminalDrawer.tsx
+--- a/apps/web/src/components/ThreadTerminalDrawer.tsx
++++ b/apps/web/src/components/ThreadTerminalDrawer.tsx
+@@ -401,7 +401,10 @@
+       terminalCursor,
+       isDark ? { r: 180, g: 203, b: 255 } : { r: 38, g: 56, b: 78 },
+     ),
+-    palette: TERMINAL_PALETTES[isDark ? "dark" : "light"],
++    palette: TERMINAL_PALETTES[isDark ? "dark" : "light"].map((fallback, index) => {
++      const color = themeStyles.getPropertyValue(`--my-t3-terminal-ansi-${index}`).trim();
++      return /^#[0-9a-f]{6}$/i.test(color) ? hexToGhosttyColor(color) : fallback;
++    }),
+     selectionBackground: terminalSelection,
+   };
+ }
