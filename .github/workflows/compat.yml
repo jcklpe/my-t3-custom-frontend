@@ -44,7 +44,7 @@ jobs:
       - name: Install, exactly as users do
         env:
           T3_VERSION: ${{ steps.version.outputs.version }}
-          MINIMAL_USAGE_DISPLAY_HOME: ${{ runner.temp }}/minimal-usage-display
+          MY_T3_FRONTEND_HOME: ${{ runner.temp }}/minimal-usage-display
         run: bash ./install.sh
 
       - name: Check the build

@@ -1,24 +1,12 @@
 #!/usr/bin/env bash
-# Minimal Usage Display installer for macOS and Linux. Unofficial; not affiliated with T3 Tools, Inc.
-#
-#   curl -fsSL https://raw.githubusercontent.com/juliobsz/minimal-usage-display/main/install.sh | bash
-#
-# Builds T3 Code's web frontend from the official source at the exact version you have
-# installed, adds the usage rings, and puts the result in a fixed folder you pick once in
-# View > Use Custom Frontend. Run it again after T3 Code updates.
-#
-# Environment overrides:
-#   T3_VERSION         version to build (default: the one T3 Code last started)
-#   MINIMAL_USAGE_DISPLAY_HOME   where the source and frontend live (default: ~/.minimal-usage-display)
-#   T3CODE_HOME        T3 Code's data folder (default: ~/.t3)
+# Build My T3 Frontend for the version of T3 Code installed on this machine.
 
 set -euo pipefail
 
-REPO="juliobsz/minimal-usage-display"
 UPSTREAM="https://github.com/pingdotgg/t3code.git"
-PATCH_URL="https://raw.githubusercontent.com/$REPO/main/patches/minimal-usage-display.patch"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-HOME_DIR="${MINIMAL_USAGE_DISPLAY_HOME:-$HOME/.minimal-usage-display}"
+HOME_DIR="${MY_T3_FRONTEND_HOME:-$HOME/.my-t3-frontend}"
 T3_HOME="${T3CODE_HOME:-$HOME/.t3}"
 SRC="$HOME_DIR/src"
 FRONTEND="$HOME_DIR/frontend"
@@ -27,7 +15,7 @@ if [ -t 1 ]; then C='\033[36m'; G='\033[32m'; R='\033[31m'; B='\033[1m'; N='\033
 step() { printf "\n${C}> %s${N}\n" "$1"; }
 fail() { printf "\n${R}x %s${N}\n" "$1" >&2; exit 1; }
 
-printf "${B}Minimal Usage Display for T3 Code (unofficial)${N}\n"
+printf "${B}My T3 Frontend${N}\n"
 
 # 1. Which T3 Code version is installed?
 step "Finding your T3 Code version"
@@ -73,17 +61,13 @@ else
 fi
 git -C "$SRC" config core.autocrlf false
 
-# 4. The patch: from this checkout when run locally, else from GitHub.
-step "Adding the usage rings"
-PATCH="$HOME_DIR/minimal-usage-display.patch"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
-if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/patches/minimal-usage-display.patch" ]; then
-  cp "$SCRIPT_DIR/patches/minimal-usage-display.patch" "$PATCH"
-else
-  curl -fsSL "$PATCH_URL" -o "$PATCH"
-fi
-git -C "$SRC" apply --whitespace=nowarn "$PATCH" ||
-  fail "The patch doesn't fit T3 Code $VERSION yet. Check https://github.com/$REPO/issues, or open one with your version."
+# 4. Apply the checked-in patches in filename order.
+step "Applying frontend patches"
+for patch in "$SCRIPT_DIR"/patches/*.patch; do
+  [ -f "$patch" ] || fail "No frontend patches found."
+  git -C "$SRC" apply --whitespace=nowarn "$patch" ||
+    fail "$(basename "$patch") does not apply to T3 Code $VERSION. Update the patch and rerun."
+done
 
 # 5. Build.
 step "Installing dependencies (first run takes a few minutes)"
@@ -94,9 +78,20 @@ step "Building the frontend"
 
 # 6. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.
 step "Installing to $FRONTEND"
-rm -rf "$FRONTEND"
-mkdir -p "$FRONTEND"
-cp -R "$SRC/apps/web/dist/." "$FRONTEND/"
+NEXT="$(mktemp -d "$HOME_DIR/frontend-next.XXXXXX")"
+trap 'rm -rf "$NEXT"' EXIT
+mkdir "$NEXT/build"
+cp -R "$SRC/apps/web/dist/." "$NEXT/build/"
+PREVIOUS="$NEXT/previous-frontend"
+if [ -d "$FRONTEND" ]; then
+  mv "$FRONTEND" "$PREVIOUS"
+fi
+if ! mv "$NEXT/build" "$FRONTEND"; then
+  if [ -d "$PREVIOUS" ]; then
+    mv "$PREVIOUS" "$FRONTEND"
+  fi
+  fail "Could not replace the frontend."
+fi
 printf "%s" "$VERSION" > "$HOME_DIR/version"
 
 copied=""

@@ -1,0 +1,19 @@
+schema_version = 1
+
+[project]
+name = "My T3 Frontend"
+root = ".."
+
+[documents]
+readme = "README.md"
+instructions = "AGENTS.md"
+index = "TODO.md"
+active_spikes = "docs/active-spikes"
+scratch = "docs/scratch"
+archive = "docs/archive"
+
+[coordination]
+mode = "local"
+
+[validation]
+commands = ["bash -n install.sh"]
