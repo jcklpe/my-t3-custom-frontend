@@ -12,7 +12,7 @@ The sidebar usage rings are the reason this fork exists. This spike covers how t
 - Keep the sidebar to accounts that can actually be used right now.
 
 ## Non-goals
-- New quota sources. The rings show only what T3 already reports. OpenCode Free reports when a request hits its limit but no remaining balance or reset time, so it has no ring.
+- New quota sources. The rings show only what T3 already reports. OpenCode Free reports when a request hits its limit but no remaining balance or reset time, so it has no ring. Codex instances using T3's managed ChatGPT connection are in the same position: T3's server reports their limits as unsupported, and only a Codex CLI subscription login supplies figures.
 - Replacing **Usage → Limits**, which remains the full per-account breakdown.
 
 ## Decisions
