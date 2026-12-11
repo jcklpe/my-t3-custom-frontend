@@ -8,12 +8,12 @@ From this checkout, run:
 bash ./install.sh
 ```
 
-The installer copies the output path to the clipboard on macOS. In T3 Code, choose **View → Use Custom Frontend…**, paste the path, and select **Trust and Use**. The default is `~/.my-t3-frontend/frontend`. The original Minimal Usage Display installation can be selected independently. The inherited PowerShell installer belongs to the upstream project.
+The installer copies the output path to the clipboard on macOS. In T3 Code, choose **View → Use Custom Frontend…**, paste the path, and select **Trust and Use**. Select the `dist/` folder in this checkout. Git ignores the generated files. The original Minimal Usage Display installation can be selected independently. The inherited PowerShell installer belongs to the upstream project.
 
 ## Personal changes
 T3 action menus use the in-app context menu with rows at least 24 CSS pixels high. macOS-owned menus keep their system appearance. The terminal reads optional ANSI colors from My T3 Theme.
 
 ## Update
-After T3 Code updates, run the same installer. It reads the last started version and fetches the matching official release tag. Use `T3_VERSION` if you need to select an exact tag explicitly. `MY_T3_FRONTEND_HOME` overrides the source cache and output location. Keep edits in this repository because the installer refreshes its cached source on each run.
+After T3 Code updates, run the same installer. It reads the last started version and fetches the matching official release tag. Use `T3_VERSION` if you need to select an exact tag explicitly. `MY_T3_FRONTEND_HOME` overrides the source cache location. Keep edits in this repository because the installer refreshes its cached source on each run.
 
 The installer applies `patches/*.patch` in filename order and publishes after a successful build. If a patch needs repair on a new release, update it and rerun. **View → Restore Bundled Frontend** switches back to T3's current bundled UI. Import My T3 Theme separately for appearance changes.

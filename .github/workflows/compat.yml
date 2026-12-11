@@ -49,7 +49,7 @@ jobs:
 
       - name: Check the build
         run: |
-          frontend="${{ runner.temp }}/minimal-usage-display/frontend"
+          frontend="$GITHUB_WORKSPACE/dist"
           test -f "$frontend/index.html"
           # The Gemini mark's path data is unique to the patch and survives minification.
           grep -rlF "M12 0C12 6.627 17.373 12 24 12" "$frontend/assets" > /dev/null

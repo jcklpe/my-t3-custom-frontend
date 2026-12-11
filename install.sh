@@ -9,7 +9,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOME_DIR="${MY_T3_FRONTEND_HOME:-$HOME/.my-t3-frontend}"
 T3_HOME="${T3CODE_HOME:-$HOME/.t3}"
 SRC="$HOME_DIR/src"
-FRONTEND="$HOME_DIR/frontend"
+FRONTEND="$SCRIPT_DIR/dist"
 
 if [ -t 1 ]; then C='\033[36m'; G='\033[32m'; R='\033[31m'; B='\033[1m'; N='\033[0m'; else C= G= R= B= N=; fi
 step() { printf "\n${C}> %s${N}\n" "$1"; }
@@ -78,7 +78,7 @@ step "Building the frontend"
 
 # 6. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.
 step "Installing to $FRONTEND"
-NEXT="$(mktemp -d "$HOME_DIR/frontend-next.XXXXXX")"
+NEXT="$(mktemp -d "$SCRIPT_DIR/.dist-next.XXXXXX")"
 trap 'rm -rf "$NEXT"' EXIT
 mkdir "$NEXT/build"
 cp -R "$SRC/apps/web/dist/." "$NEXT/build/"
