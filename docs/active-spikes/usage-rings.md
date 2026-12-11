@@ -1,0 +1,32 @@
+---
+attention: live
+---
+
+# Usage rings
+The sidebar usage rings are the reason this fork exists. This spike covers how they present accounts, limits and exhaustion beyond the meters inherited from Minimal Usage Display.
+
+## Goals
+- See each Claude and Codex account's own remaining quota at a glance, so free school-provided access gets used when it is available.
+- Tell school accounts apart from personal ones without hovering.
+- Show accounts limited by a spend cap rather than by session and weekly windows.
+- Keep the sidebar to accounts that can actually be used right now.
+
+## Non-goals
+- New quota sources. The rings show only what T3 already reports. OpenCode Free reports when a request hits its limit but no remaining balance or reset time, so it has no ring.
+- Replacing **Usage → Limits**, which remains the full per-account breakdown.
+
+## Decisions
+User decisions:
+- Claude and Codex show one ring per account instead of one pooled ring per provider.
+- School accounts get a burnt-orange provider logo. They are recognized by a display name containing "School" or "UT".
+- A spend-capped account gets a ring charting its monthly spend.
+- A ring auto-hides while its account or provider is used up, whether by session, weekly or spend limit.
+
+Implementation choices:
+- Each behavior is its own patch (`z-account-usage-rings`, `z2-spend-usage-ring`, `z3-hide-exhausted-usage`), applied in filename order after the inherited `minimal-usage-display.patch`, so one can be dropped when an upstream release breaks it.
+- The spend ring is a single full circle, filling clockwise from 12 o'clock, so it reads differently from the two-half session/weekly meter. It appears only when an account reports no session or weekly window. On a personal Claude plan the monthly spend figure is optional extra usage, and spending it does not block the plan's own quota.
+- A spent window hides its ring only while its reset time is still in the future or unknown. T3 keeps the last reading until it checks again, so a ring reappears once its reset time passes, even before fresh numbers arrive.
+- T3 already suppresses a Claude or Codex session window when the account's weekly window is spent, so the session half alone is enough to catch a weekly block.
+
+## Open questions
+- Whether a hidden account should leave any trace in the sidebar, such as a dimmed ring, is unsettled. Currently it disappears entirely.
