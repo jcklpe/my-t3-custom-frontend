@@ -1,0 +1,102 @@
+diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
+--- a/apps/web/src/components/sidebar/SidebarUsageRings.tsx
++++ b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
+@@ -30,10 +30,11 @@
+ const HALF = Math.PI * RADIUS * ((180 - GAP_DEG) / 180);
+ 
+ interface UsageSummary {
++  readonly key: string;
+   readonly driver: LimitPool["driver"];
+   readonly label: string;
+   readonly displayName: string;
+-  readonly accentColor: string | undefined;
++  readonly isSchoolAccount: boolean;
+   readonly session: LimitPoolWindow | undefined;
+   readonly weekly: LimitPoolWindow | undefined;
+ }
+@@ -50,24 +51,27 @@
+   return gemini.length > 0 ? gemini : windows;
+ }
+ 
+-function summarize(pool: LimitPool): UsageSummary | null {
++function summarize(pool: LimitPool, perAccount = false): UsageSummary | null {
+   const windows = relevantWindows(pool);
+   const session = windows.find((window) => window.kind === "session");
+   const weekly = windows.find((window) => window.kind === "weekly");
+   if (!session && !weekly) return null;
+-  const label = providerClients.get(pool.driver)?.label ?? String(pool.driver);
++  const providerLabel = providerClients.get(pool.driver)?.label ?? String(pool.driver);
+   const account = pool.accounts[0];
++  const displayName = account?.displayName ?? providerLabel;
++  const label = perAccount ? (account?.displayName ?? account?.email ?? providerLabel) : providerLabel;
+   return {
++    key: perAccount && account ? account.key : pool.driver,
+     driver: pool.driver,
+     label,
+-    displayName: account?.displayName ?? label,
+-    accentColor: account?.accentColor,
++    displayName,
++    isSchoolAccount: perAccount && /\b(?:school|UT)\b/i.test(account?.displayName ?? ""),
+     session,
+     weekly,
+   };
+ }
+ 
+-/** Providers with a session or weekly limit, recomputed live; `now` ticks once a minute. */
++/** Account or provider limits, recomputed live; `now` ticks once a minute. */
+ export function useSidebarUsage(): {
+   readonly summaries: readonly UsageSummary[];
+   readonly now: number;
+@@ -80,6 +84,14 @@
+     return () => window.clearInterval(id);
+   }, []);
+   const summaries = collectLimitPools(collectLimitAccounts(presentations), now).flatMap((pool) => {
++    if (pool.driver === "claudeAgent" || pool.driver === "codex") {
++      return pool.accounts.flatMap((account) =>
++        collectLimitPools([account], now).flatMap((accountPool) => {
++          const summary = summarize(accountPool, true);
++          return summary ? [summary] : [];
++        }),
++      );
++    }
+     const summary = summarize(pool);
+     return summary ? [summary] : [];
+   });
+@@ -151,11 +163,14 @@
+  */
+ function ProviderMark({ summary }: { readonly summary: UsageSummary }) {
+   const box = { x: LOGO_AT, y: LOGO_AT, width: LOGO, height: LOGO };
++  const markClass = summary.isSchoolAccount
++    ? "fill-current text-[#bf5700] dark:text-[#f08340]"
++    : "fill-current";
+   switch (summary.driver) {
+     case "claudeAgent":
+-      return <ClaudeAI {...box} className="fill-current" />;
++      return <ClaudeAI {...box} className={markClass} />;
+     case "codex":
+-      return <OpenAI {...box} className="fill-current" />;
++      return <OpenAI {...box} className={markClass} />;
+     case "antigravity":
+       return (
+         <svg {...box} viewBox="0 0 24 24" fill="currentColor">
+@@ -233,7 +248,7 @@
+   return (
+     <>
+       {summaries.map((summary) => (
+-        <SidebarMenuItem key={summary.driver} className="shrink-0">
++        <SidebarMenuItem key={summary.key} className="shrink-0">
+           <UsageRing summary={summary} now={now} onOpen={openUsage} />
+         </SidebarMenuItem>
+       ))}
+diff --git a/apps/web/src/components/sidebar/SidebarChrome.tsx b/apps/web/src/components/sidebar/SidebarChrome.tsx
+--- a/apps/web/src/components/sidebar/SidebarChrome.tsx
++++ b/apps/web/src/components/sidebar/SidebarChrome.tsx
+@@ -273,7 +273,7 @@
+   };
+ 
+   return (
+-    <SidebarMenu className="flex-row items-center">
++    <SidebarMenu className="flex-row flex-wrap items-center">
+       {isOnUtilityPage ? (
+         <SidebarMenuItem className="min-w-0 flex-1">
+           <SidebarMenuButton onClick={handleBackClick}>

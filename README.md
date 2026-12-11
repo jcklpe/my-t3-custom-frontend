@@ -11,6 +11,8 @@ bash ./install.sh
 The installer copies the output path to the clipboard on macOS. In T3 Code, choose **View → Use Custom Frontend…**, paste the path, and select **Trust and Use**. Select the `dist/` folder in this checkout. Git ignores the generated files. The original Minimal Usage Display installation can be selected independently. The inherited PowerShell installer belongs to the upstream project.
 
 ## Personal changes
+Claude and Codex show one usage ring per account with reported session or weekly limits. Hover for the account name and remaining quota. Account names containing School or UT get a burnt-orange provider logo. Other providers retain their existing grouped meters.
+
 T3 action menus use the in-app context menu with rows at least 24 CSS pixels high. macOS-owned menus keep their system appearance. The terminal reads optional ANSI colors from My T3 Theme.
 
 ## Update
