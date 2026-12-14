@@ -1,0 +1,29 @@
+diff --git a/fleet.css b/fleet.css
+index 0b0c77e..e967dde 100644
+--- a/fleet.css
++++ b/fleet.css
+@@ -10,11 +10,6 @@
+   flex: none;
+ }
+ .t3-fleet-item button {
+-  width: auto;
+-  padding-inline: 8px;
+-  gap: 6px;
+-  font-size: 13px;
+-  font-weight: 500;
+   color: var(--sidebar-muted-foreground, currentColor);
+ }
+ [data-sidebar="footer"]:has(.t3-fleet-item) {
+diff --git a/fleet.js b/fleet.js
+index 743bc92..aa62066 100644
+--- a/fleet.js
++++ b/fleet.js
+@@ -159,7 +159,7 @@ export function install(api) {
+   document.querySelectorAll("dialog#t3-fleet").forEach((d) => d.remove());
+   const item = document.createElement("li");
+   item.className = "t3-fleet-item";
+-  item.innerHTML = `<button type="button" aria-label="Fleet" aria-haspopup="dialog" title="Fleet">${svg("fleet")}<span>Fleet</span></button>`;
++  item.innerHTML = `<button type="button" aria-label="Fleet" aria-haspopup="dialog" title="Fleet">${svg("fleet")}</button>`;
+   const trigger = item.firstChild;
+   function mount() {
+     if (item.isConnected) return;

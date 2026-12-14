@@ -19,6 +19,7 @@ User decisions:
 - Fleet comes in as a git submodule, pinned to a release. Updates come only from moving that pin.
 - No updater: no launchd job, and no in-app **Update to…** button, which would run `curl | sh` from GitHub.
 - Fleet's usage rings and Usage panel are removed. The sidebar rings from the usage-rings spike are the only usage display.
+- The sidebar launcher is the Fleet icon alone, without the "Fleet" label. Its tooltip and accessible name stay "Fleet".
 - The machine **Clean up** agent asks before running commands by default, instead of starting with full access. The setting can still be turned off per machine view.
 
 Implementation choices:
