@@ -1,0 +1,23 @@
+diff --git a/fleet.js b/fleet.js
+index edd6090..743bc92 100644
+--- a/fleet.js
++++ b/fleet.js
+@@ -2324,7 +2324,8 @@ export function install(api) {
+       save();
+     };
+     const ask = box.querySelector(".cleaner-ask input");
+-    ask.checked = !!cleaner().ask;
++    // My T3 Frontend: the cleaner asks before running commands unless turned off.
++    ask.checked = cleaner().ask !== false;
+     ask.onchange = () => {
+       cleaner().ask = ask.checked;
+       save();
+@@ -2377,7 +2378,7 @@ export function install(api) {
+         createdAt = new Date().toISOString(),
+         title = "Clean up " + host.name,
+         modelSelection = { instanceId: choice.provider.id, model: choice.model },
+-        runtimeMode = cleaner().ask ? "approval-required" : "full-access";
++        runtimeMode = cleaner().ask !== false ? "approval-required" : "full-access";
+       const result = await api.run(
+         store,
+         api.threadCommands.startTurn,

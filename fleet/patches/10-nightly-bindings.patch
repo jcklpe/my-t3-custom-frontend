@@ -1,0 +1,36 @@
+diff --git a/bridge.cjs b/bridge.cjs
+index 331c467..4522445 100644
+--- a/bridge.cjs
++++ b/bridge.cjs
+@@ -264,7 +264,10 @@ ${quietVisits ? `const fleetVisit = fleetVisitTracker(${react}, ${tracker});` :
+       /([\w$]+)\(\{access:[\w$]+,threadId:[\w$]+\.threadId,tabId:[\w$]+\.tabId,maxWidth:/,
+     ),
+   );
+-  const server = readChunk("ServerUpdateAction");
++  // T3 Nightly bundles these bindings into main instead of a lazy chunk.
++  const server = files.some((f) => f.startsWith("ServerUpdateAction-"))
++    ? readChunk("ServerUpdateAction")
++    : { file: main, code: js };
+   const devices = exportName(
+     server.code.slice(server.code.lastIndexOf("export{")),
+     match(
+@@ -327,11 +330,17 @@ ${quietVisits ? `const fleetVisit = fleetVisitTracker(${react}, ${tracker});` :
+           .match(
+             new RegExp("[,{]" + escaped(scratch) + " as ([\\w$]+)[,}]"),
+           )?.[1];
++      // In T3 Nightly the opener lives in main, where Fleet's binding code runs, so it can be called by its own name.
++      const scratchCall = scratchExport
++        ? "server." + scratchExport
++        : scratch && server.file === main
++          ? scratch
++          : null;
+       draftImport = `, import("./${name}")`;
+       sessions =
+         `newThread: (ref, options) => draft.${exported}(${router})(ref, options),` +
+-        (scratchExport
+-          ? ` scratch: env => server.${scratchExport}({ environments: () => [], primaryEnvironmentId: () => null, registry: ${store}, handleNewThread: async () => null }).openScratchProject(env),`
++        (scratchCall
++          ? ` scratch: env => ${scratchCall}({ environments: () => [], primaryEnvironmentId: () => null, registry: ${store}, handleNewThread: async () => null }).openScratchProject(env),`
+           : "");
+       break;
+     }

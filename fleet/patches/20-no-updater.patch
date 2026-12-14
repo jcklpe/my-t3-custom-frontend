@@ -1,0 +1,21 @@
+diff --git a/fleet.js b/fleet.js
+index 01a1354..37b0a45 100644
+--- a/fleet.js
++++ b/fleet.js
+@@ -1999,6 +1999,8 @@ export function install(api) {
+     updating = null,
+     updated = false;
+   async function checkUpdate() {
++    // My T3 Frontend: Fleet updates come from the pinned submodule, never from GitHub at run time.
++    return;
+     if (!api.fleetVersion || !api.terminal || !api.run || updating || updated)
+       return;
+     try {
+@@ -2042,6 +2044,7 @@ export function install(api) {
+     return null;
+   }
+   async function startUpdate() {
++    return;
+     if (updated) {
+       location.reload();
+       return;

@@ -75,13 +75,31 @@ step "Installing dependencies (first run takes a few minutes)"
 step "Building the frontend"
 (cd "$SRC/apps/web" && vp build)
 [ -f "$SRC/apps/web/dist/index.html" ] || fail "The build finished without apps/web/dist/index.html."
-
-# 6. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.
-step "Installing to $FRONTEND"
 NEXT="$(mktemp -d "$SCRIPT_DIR/.dist-next.XXXXXX")"
-trap 'rm -rf "$NEXT"' EXIT
+FLEET="$(mktemp -d)"
+trap 'rm -rf "$NEXT" "$FLEET"' EXIT
 mkdir "$NEXT/build"
 cp -R "$SRC/apps/web/dist/." "$NEXT/build/"
+
+# 6. Fleet canvas from the pinned vendor/t3-grid submodule, with this fork's Fleet patches.
+step "Adding Fleet"
+FLEET_SRC="$SCRIPT_DIR/vendor/t3-grid"
+if [ ! -f "$FLEET_SRC/bridge.cjs" ]; then
+  git -C "$SCRIPT_DIR" submodule update --init vendor/t3-grid || fail "Couldn't fetch Fleet into vendor/t3-grid."
+fi
+command -v node >/dev/null 2>&1 || fail "Node.js is required to add Fleet."
+# The pinned commit only: local edits in the submodule are never built.
+git -C "$FLEET_SRC" archive HEAD | tar -x -C "$FLEET"
+for patch in "$SCRIPT_DIR"/fleet/patches/*.patch; do
+  [ -f "$patch" ] || continue
+  (cd "$FLEET" && git apply --whitespace=nowarn "$patch") ||
+    fail "$(basename "$patch") does not apply to the pinned Fleet. Update the patch and rerun."
+done
+node "$SCRIPT_DIR/fleet/add-fleet.cjs" "$NEXT/build" "$FLEET" ||
+  fail "Fleet could not attach to T3 Code $VERSION. Its bindings may need updating."
+
+# 7. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.
+step "Installing to $FRONTEND"
 PREVIOUS="$NEXT/previous-frontend"
 if [ -d "$FRONTEND" ]; then
   mv "$FRONTEND" "$PREVIOUS"

@@ -1,0 +1,47 @@
+diff --git a/fleet.js b/fleet.js
+index 37b0a45..edd6090 100644
+--- a/fleet.js
++++ b/fleet.js
+@@ -218,7 +218,6 @@ export function install(api) {
+       <button data-action="note" title="Add a sticky note" aria-label="Add a sticky note">${svg("note")}<span>Note</span></button>
+       <button data-action="machines" aria-label="Machine resources" title="Machine resources" aria-pressed="false">${svg("computer")}<span>Machines</span></button>
+       </div>
+-      <button class="rings" data-action="usage" aria-label="Usage limits by account" aria-pressed="false" title="Usage and provider limits">${svg("usage")}</button>
+     </header>
+     <aside class="usage explorer" hidden><div class="bar"><strong class="explorer-title">Project</strong>${button("explorer", "close", "Close project explorer")}</div><div class="explorer-report"></div></aside>
+     <aside class="usage machines" hidden><div class="bar"><button class="machine-back" data-action="machinesBack" title="All machines" aria-label="All machines" hidden>${svg("back")}</button><strong class="machine-title">Machines</strong>${button("machines", "close", "Close machines")}</div><div class="machine-report"></div></aside>
+@@ -1083,15 +1082,7 @@ export function install(api) {
+           openPeek(n, from);
+         }
+       };
+-      // Each account's limit at a glance, as a ring around its provider.
+-      if (api.config?.configValueAtom) {
+-        const strip = rings(
+-          accounts(graph.hosts, (id) =>
+-            store.get(api.config.configValueAtom(id)),
+-          ),
+-        );
+-        update($(".rings"), strip || svg("usage"));
+-      }
++      // My T3 Frontend: usage rings live in the sidebar, so Fleet draws none.
+       monitor.sync(graph.hosts);
+       if (!$(".machines").hidden) drawMachines(graph.hosts, active);
+       if (exploring) drawExplorer(graph, online);
+@@ -3728,7 +3719,7 @@ export function install(api) {
+     update($(".requests"), "");
+     elements.clear();
+     $(".quota").hidden = true;
+-    $('header [data-action="usage"]').setAttribute("aria-pressed", "false");
++    $('header [data-action="usage"]')?.setAttribute("aria-pressed", "false");
+     update($(".report"), "");
+     clearInterval(tick);
+     clearTimeout(timer);
+@@ -3795,7 +3786,7 @@ export function install(api) {
+       const p = $(".quota");
+       p.hidden = !p.hidden;
+       if (!p.hidden) setReportMode("weekly");
+-      $('header [data-action="usage"]').setAttribute(
++      $('header [data-action="usage"]')?.setAttribute(
+         "aria-pressed",
+         String(!p.hidden),
+       );
