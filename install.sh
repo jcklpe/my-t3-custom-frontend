@@ -69,6 +69,21 @@ for patch in "$SCRIPT_DIR"/patches/*.patch; do
     fail "$(basename "$patch") does not apply to T3 Code $VERSION. Update the patch and rerun."
 done
 
+# Build from the checked-out module commit so the usage patch stack stays reproducible.
+USAGE_PATH="plugins/usage-rings"
+USAGE_SRC="$SCRIPT_DIR/$USAGE_PATH"
+step "Adding usage rings"
+if [ ! -e "$USAGE_SRC/.git" ]; then
+  git -C "$SCRIPT_DIR" submodule update --init "$USAGE_PATH" ||
+    fail "Couldn't fetch the usage-rings module."
+fi
+(
+  usage_export="$(mktemp -d)" || exit 1
+  trap 'rm -rf "$usage_export"' EXIT
+  git -C "$USAGE_SRC" archive HEAD | tar -x -C "$usage_export" &&
+    bash "$usage_export/apply.sh" "$SRC"
+) || fail "Usage rings do not apply to T3 Code $VERSION. The installed frontend is still available."
+
 # 5. Apply Markdown review before building the web client.
 MARKDOWN_PATH="vendor/markdown-editing-t3-plugin"
 MARKDOWN_SRC="$SCRIPT_DIR/$MARKDOWN_PATH"

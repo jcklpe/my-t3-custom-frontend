@@ -4,3 +4,6 @@
 [submodule "vendor/markdown-editing-t3-plugin"]
 	path = vendor/markdown-editing-t3-plugin
 	url = https://github.com/jcklpe/collaborative-markdown-review.git
+[submodule "plugins/usage-rings"]
+	path = plugins/usage-rings
+	url = https://github.com/jcklpe/t3-usage-rings.git

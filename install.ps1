@@ -89,7 +89,7 @@ if (-not (Test-Path (Join-Path $Src ".git"))) {
 
 # 4. The patch: from this checkout when run locally, else from GitHub.
 Write-Step "Adding the usage rings"
-$localPatch = if ($PSScriptRoot) { Join-Path $PSScriptRoot "patches\minimal-usage-display.patch" } else { $null }
+$localPatch = if ($PSScriptRoot) { Join-Path $PSScriptRoot "plugins\usage-rings\patches\minimal-usage-display.patch" } else { $null }
 $Patch = Join-Path $Home_ "minimal-usage-display.patch"
 if ($localPatch -and (Test-Path $localPatch)) {
   Copy-Item $localPatch $Patch -Force
