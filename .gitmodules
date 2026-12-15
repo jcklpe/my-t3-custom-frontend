@@ -1,3 +1,6 @@
 [submodule "vendor/t3-grid"]
 	path = vendor/t3-grid
 	url = https://github.com/Lxvi101/t3-grid.git
+[submodule "vendor/markdown-editing-t3-plugin"]
+	path = vendor/markdown-editing-t3-plugin
+	url = https://github.com/jcklpe/markdown-editing-t3-plugin.git
