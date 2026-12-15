@@ -6,4 +6,4 @@
 	url = https://github.com/jcklpe/collaborative-markdown-review.git
 [submodule "plugins/usage-rings"]
 	path = plugins/usage-rings
-	url = https://github.com/jcklpe/t3-usage-rings.git
+	url = https://github.com/jcklpe/usage-rings-t3-plugin.git

@@ -6,7 +6,7 @@ attention: live
 See [usage-rings.md](usage-rings.md) for purpose and decisions.
 
 ## Project organization
-- Patches: `patches/z-account-usage-rings.patch`, `patches/z2-spend-usage-ring.patch`, `patches/z3-hide-exhausted-usage.patch`. All edit `apps/web/src/components/sidebar/SidebarUsageRings.tsx` in the official source.
+- Plugin: `plugins/usage-rings`, pinned to the [Usage Rings fork](https://github.com/jcklpe/usage-rings-t3-plugin). The custom patches are `patches/z-account-usage-rings.patch`, `patches/z2-spend-usage-ring.patch`, `patches/z3-hide-exhausted-usage.patch`. All edit `apps/web/src/components/sidebar/SidebarUsageRings.tsx` in the official source.
 - T3's pooling and window logic lives in `packages/shared/src/usageLimits.ts`. Claude's spend figure is read in `apps/server/src/provider/claudeUsageLimits.ts`.
 - The installer rebuilds the source cache from the official tag on every run, so edit a patch here, never the cache.
 

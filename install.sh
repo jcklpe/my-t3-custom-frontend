@@ -69,13 +69,13 @@ for patch in "$SCRIPT_DIR"/patches/*.patch; do
     fail "$(basename "$patch") does not apply to T3 Code $VERSION. Update the patch and rerun."
 done
 
-# Build from the checked-out module commit so the usage patch stack stays reproducible.
+# Build from the checked-out plugin commit so the usage patch stack stays reproducible.
 USAGE_PATH="plugins/usage-rings"
 USAGE_SRC="$SCRIPT_DIR/$USAGE_PATH"
 step "Adding usage rings"
 if [ ! -e "$USAGE_SRC/.git" ]; then
   git -C "$SCRIPT_DIR" submodule update --init "$USAGE_PATH" ||
-    fail "Couldn't fetch the usage-rings module."
+    fail "Couldn't fetch the Usage Rings plugin."
 fi
 (
   usage_export="$(mktemp -d)" || exit 1

@@ -3,7 +3,7 @@ attention: live
 ---
 
 # Usage rings
-The sidebar usage rings are the reason this fork exists. This spike covers how they present accounts, limits and exhaustion beyond the meters inherited from Minimal Usage Display.
+The [Usage Rings plugin](https://github.com/jcklpe/usage-rings-t3-plugin) extends Minimal Usage Display with per-account meters. This spike covers how those rings present accounts, limits and exhaustion.
 
 ## Goals
 - See each Claude and Codex account's own remaining quota at a glance, so free school-provided access gets used when it is available.

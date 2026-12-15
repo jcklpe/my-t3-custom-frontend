@@ -9,7 +9,7 @@ See [integration scope](markdown-review.md).
 - [ ] Build and smoke-test rendered review and document citations with Fleet, usage rings, and personal patches enabled against the installed T3 release.
 
 ## Ready for human QA
-- The combined nightly build includes Markdown review, Fleet, and usage rings. Open the plugin's sample Markdown in the rendered preview and check the inline marks, resizable review sidebar, and citation dialog. The plugin implementation is a local submodule checkout pending publication and a shared pin update.
+- The combined nightly build includes Markdown review, Fleet, and usage rings. Open the plugin's sample Markdown in the rendered preview and check the inline marks, resizable review sidebar, and citation dialog. The installer builds from the Collaborative Markdown Review plugin submodule. Published builds record a reachable plugin pin.
 
 ## Done
 - [x] Add `markdown-editing-t3-plugin` as a pinned submodule once its source and revision are available at a cloneable URL. Published the initial spike and pinned `19e44eb` at `vendor/markdown-editing-t3-plugin`.
