@@ -69,7 +69,27 @@ for patch in "$SCRIPT_DIR"/patches/*.patch; do
     fail "$(basename "$patch") does not apply to T3 Code $VERSION. Update the patch and rerun."
 done
 
-# 5. Build.
+# 5. Apply Markdown review before building the web client.
+MARKDOWN_PATH="vendor/markdown-editing-t3-plugin"
+MARKDOWN_SRC="$SCRIPT_DIR/$MARKDOWN_PATH"
+if [ ! -e "$MARKDOWN_SRC/.git" ]; then
+  git -C "$SCRIPT_DIR" submodule update --init "$MARKDOWN_PATH" ||
+    fail "Couldn't fetch the Markdown review submodule."
+fi
+# Build the checked-out commit, including local preview commits, without using uncommitted edits.
+if git -C "$MARKDOWN_SRC" cat-file -e HEAD:apply.sh 2>/dev/null; then
+  step "Adding Markdown review"
+  (
+    markdown_export="$(mktemp -d)" || exit 1
+    trap 'rm -rf "$markdown_export"' EXIT
+    git -C "$MARKDOWN_SRC" archive HEAD | tar -x -C "$markdown_export" &&
+      bash "$markdown_export/apply.sh" "$SRC"
+  ) || fail "Markdown review does not apply to T3 Code $VERSION. The installed frontend is still available."
+else
+  echo "  Skipping Markdown review: this submodule commit contains planning docs only."
+fi
+
+# 6. Build.
 step "Installing dependencies (first run takes a few minutes)"
 (cd "$SRC" && vp install)
 step "Building the frontend"
@@ -81,7 +101,7 @@ trap 'rm -rf "$NEXT" "$FLEET"' EXIT
 mkdir "$NEXT/build"
 cp -R "$SRC/apps/web/dist/." "$NEXT/build/"
 
-# 6. Fleet canvas from the pinned vendor/t3-grid submodule, with this fork's Fleet patches.
+# 7. Fleet canvas from the pinned vendor/t3-grid submodule, with this fork's Fleet patches.
 step "Adding Fleet"
 FLEET_SRC="$SCRIPT_DIR/vendor/t3-grid"
 if [ ! -f "$FLEET_SRC/bridge.cjs" ]; then
@@ -98,7 +118,7 @@ done
 node "$SCRIPT_DIR/fleet/add-fleet.cjs" "$NEXT/build" "$FLEET" ||
   fail "Fleet could not attach to T3 Code $VERSION. Its bindings may need updating."
 
-# 7. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.
+# 8. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.
 step "Installing to $FRONTEND"
 PREVIOUS="$NEXT/previous-frontend"
 if [ -d "$FRONTEND" ]; then
