@@ -85,7 +85,7 @@ fi
 ) || fail "Usage rings do not apply to T3 Code $VERSION. The installed frontend is still available."
 
 # 5. Apply Markdown review before building the web client.
-MARKDOWN_PATH="vendor/markdown-editing-t3-plugin"
+MARKDOWN_PATH="plugins/collaborative-markdown-review-t3-plugin"
 MARKDOWN_SRC="$SCRIPT_DIR/$MARKDOWN_PATH"
 if [ ! -e "$MARKDOWN_SRC/.git" ]; then
   git -C "$SCRIPT_DIR" submodule update --init "$MARKDOWN_PATH" ||
@@ -116,21 +116,21 @@ trap 'rm -rf "$NEXT" "$FLEET"' EXIT
 mkdir "$NEXT/build"
 cp -R "$SRC/apps/web/dist/." "$NEXT/build/"
 
-# 7. Fleet canvas from the pinned vendor/t3-grid submodule, with this fork's Fleet patches.
+# 7. Fleet canvas from the pinned plugins/t3-grid submodule, with this fork's Fleet patches.
 step "Adding Fleet"
-FLEET_SRC="$SCRIPT_DIR/vendor/t3-grid"
+FLEET_SRC="$SCRIPT_DIR/plugins/t3-grid"
 if [ ! -f "$FLEET_SRC/bridge.cjs" ]; then
-  git -C "$SCRIPT_DIR" submodule update --init vendor/t3-grid || fail "Couldn't fetch Fleet into vendor/t3-grid."
+  git -C "$SCRIPT_DIR" submodule update --init plugins/t3-grid || fail "Couldn't fetch Fleet into plugins/t3-grid."
 fi
 command -v node >/dev/null 2>&1 || fail "Node.js is required to add Fleet."
 # The pinned commit only: local edits in the submodule are never built.
 git -C "$FLEET_SRC" archive HEAD | tar -x -C "$FLEET"
-for patch in "$SCRIPT_DIR"/fleet/patches/*.patch; do
+for patch in "$SCRIPT_DIR"/integrations/fleet/patches/*.patch; do
   [ -f "$patch" ] || continue
   (cd "$FLEET" && git apply --whitespace=nowarn "$patch") ||
     fail "$(basename "$patch") does not apply to the pinned Fleet. Update the patch and rerun."
 done
-node "$SCRIPT_DIR/fleet/add-fleet.cjs" "$NEXT/build" "$FLEET" ||
+node "$SCRIPT_DIR/integrations/fleet/add-fleet.cjs" "$NEXT/build" "$FLEET" ||
   fail "Fleet could not attach to T3 Code $VERSION. Its bindings may need updating."
 
 # 8. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.

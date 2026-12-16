@@ -23,8 +23,8 @@ User decisions:
 - The machine **Clean up** agent asks before running commands by default, instead of starting with full access. The setting can still be turned off per machine view.
 
 Implementation choices:
-- Fleet's own files stay untouched in `vendor/t3-grid`. The installer exports the pinned commit to a temporary folder, applies `fleet/patches/*.patch` in filename order, and runs `fleet/add-fleet.cjs` on the finished build. One patch per behavior, as with the frontend patches.
-- `fleet/add-fleet.cjs` does what Fleet's `build.cjs` does after copying T3's bundled client: it runs Fleet's `bridge.cjs` against the build, writes Fleet's modules and stylesheet beside it, adds the import map and stylesheet to `index.html`, and parses every generated module. It passes an empty Fleet version, a second guard against update checks.
+- Fleet's own files stay untouched in `plugins/t3-grid`. The installer exports the pinned commit to a temporary folder, applies `integrations/fleet/patches/*.patch` in filename order, and runs `integrations/fleet/add-fleet.cjs` on the finished build. One patch per behavior, as with the frontend patches.
+- `integrations/fleet/add-fleet.cjs` does what Fleet's `build.cjs` does after copying T3's bundled client: it runs Fleet's `bridge.cjs` against the build, writes Fleet's modules and stylesheet beside it, adds the import map and stylesheet to `index.html`, and parses every generated module. It passes an empty Fleet version, a second guard against update checks.
 - Fleet 1.3.1 targets T3 Code Beta. In Nightly 0.1.16 the device and scratch-space bindings Fleet looks for in a `ServerUpdateAction` chunk live in `main`, so `10-nightly-bindings` reads them from `main` and calls the scratch opener by its own name, since Fleet's binding code is appended to `main`.
 - Fleet still binds by matching T3's minified code. A T3 update that moves those internals fails the install with a clear message and leaves the previous build in place.
 

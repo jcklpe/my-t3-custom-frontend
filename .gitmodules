@@ -1,9 +1,9 @@
-[submodule "vendor/t3-grid"]
-	path = vendor/t3-grid
+[submodule "plugins/t3-grid"]
+	path = plugins/t3-grid
 	url = https://github.com/Lxvi101/t3-grid.git
-[submodule "vendor/markdown-editing-t3-plugin"]
-	path = vendor/markdown-editing-t3-plugin
-	url = https://github.com/jcklpe/collaborative-markdown-review.git
+[submodule "plugins/collaborative-markdown-review-t3-plugin"]
+	path = plugins/collaborative-markdown-review-t3-plugin
+	url = https://github.com/jcklpe/collaborative-markdown-review-t3-plugin.git
 [submodule "plugins/usage-rings"]
 	path = plugins/usage-rings
 	url = https://github.com/jcklpe/usage-rings-t3-plugin.git

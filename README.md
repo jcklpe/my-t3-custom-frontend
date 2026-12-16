@@ -2,10 +2,10 @@
 A custom build of T3 Code with per-account usage meters, document review, and a canvas for active agent threads. It started with juliobsz’s [Minimal Usage Display](https://github.com/juliobsz/minimal-usage-display) and uses the [MIT license](LICENSE).
 
 ## Plugins
-Each plugin lives in its own repository. This frontend pins a specific version of each one as a Git submodule and combines them with the official T3 Code release. You can take one plugin into your own frontend without taking my other plugins, theme, or patches.
+Each plugin lives in its own repository. This frontend pins each one as a Git submodule under `plugins/` and combines them with the official T3 Code release. You can take one plugin into your own frontend without taking my other plugins, theme, or patches.
 
 ### Collaborative Markdown Review
-Select text or an image in the Markdown preview to leave a comment. Review suggested edits inline, accept or reject them, and attach the discussion to your next chat message. [Plugin and installation guide](https://github.com/jcklpe/collaborative-markdown-review).
+Select text or an image in the Markdown preview to leave a comment. Review suggested edits inline, accept or reject them, and attach the discussion to your next chat message. [Plugin and installation guide](https://github.com/jcklpe/collaborative-markdown-review-t3-plugin).
 
 ![A suggested wording change in a Markdown file beside its discussion and Accept and Reject controls](docs/screenshots/markdown-review.png)
 
@@ -15,7 +15,7 @@ See the session and weekly limits for each Claude and Codex account in the sideb
 ![Three usage rings for sample accounts, with the Codex School monthly spend tooltip open](docs/screenshots/usage-rings.png)
 
 ### Fleet
-See what your agents are doing across connected machines and open their threads from a shared canvas. This build adds Fleet through the sidebar and keeps usage meters in the T3 sidebar. [Fleet upstream](https://github.com/Lxvi101/t3-grid).
+See what your agents are doing across connected machines and open their threads from a shared canvas. Fleet’s upstream source lives in `plugins/t3-grid`. The adapter and patches in `integrations/fleet/` add Fleet to the finished build and keep usage meters in the T3 sidebar. [Fleet upstream](https://github.com/Lxvi101/t3-grid).
 
 ![The upstream Fleet canvas showing active threads grouped by machine](https://raw.githubusercontent.com/Lxvi101/t3-grid/60f2d653970a412ad6c144c67fe59bcb3d97f068/docs/canvas.png)
 

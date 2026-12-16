@@ -1,12 +1,12 @@
 // Add Fleet (github.com/Lxvi101/t3-grid) to a finished My T3 Frontend build.
-// Usage: node fleet/add-fleet.cjs <build folder> <patched Fleet folder>
+// Usage: node integrations/fleet/add-fleet.cjs <build folder> <patched Fleet folder>
 // Fleet's own build.cjs reads the client bundled inside the T3 app and publishes to its own folder. This does the same injection on the build in place, using Fleet's bridge.cjs to find T3's internals, so our source patches and Fleet live in one frontend.
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const [build, fleet] = process.argv.slice(2).map((p) => path.resolve(p));
-if (!build || !fleet) throw Error("Usage: node fleet/add-fleet.cjs <build folder> <Fleet folder>");
+if (!build || !fleet) throw Error("Usage: node integrations/fleet/add-fleet.cjs <build folder> <Fleet folder>");
 
 const htmlFile = path.join(build, "index.html");
 const html = fs.readFileSync(htmlFile, "utf8");
