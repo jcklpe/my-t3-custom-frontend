@@ -24,7 +24,7 @@ Per-account rings, school marks and the spend ring are built and confirmed in T3
   - QA on 2026-12-11: Antigravity stayed visible with its Gemini weekly quota used up, and the personal Codex ring disappeared. `agy usage --json` showed the Gemini weekly bucket at 0.86% remaining, which the pool rounds to 1% left, so the exactly-0% rule missed it. Changed the rule to 99% used on unrounded member readings, rebuilt and type-checked. Codex is recorded under Done.
 
 ## Done
-- Give session-only accounts a full ring. Built and reloaded in T3. Rendering checks covered the session-only, session-and-weekly, and monthly spend layouts.
+- Give accounts with one reported allowance a full ring. The live T3 sidebar showed the weekly-only Codex meter using the whole track. Rendering checks also covered the session-only, session-and-weekly, and monthly spend layouts.
 - One ring per Claude and Codex account, with burnt-orange logos for school accounts. Committed before this spike opened, with trailer `Patch: account-usage-rings`. The user found Claude School missing: it is spend-capped and reported no session or weekly window.
 - Chart spend-capped accounts in a ring. T3 already reads a monthly spend percentage for such Claude accounts; the sidebar dropped them because it drew only session and weekly windows. Committed before this spike opened, with trailer `Patch: spend-usage-ring`. User confirmed the Claude School ring appears.
 - Find why the personal Codex ring hides. QA on 2026-12-11: it disappeared after auto-hide shipped. A direct `account/rateLimits/read` against `~/.codex` reported only a weekly window at 19% used (plan `prolite`), so the rule should not hide it. T3 holds readings in memory only, so its current figure needed checking in **Usage → Limits**.
