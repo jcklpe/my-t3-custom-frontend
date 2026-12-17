@@ -1,0 +1,194 @@
+--- a/apps/web/src/components/chat/externalLinkContextMenu.ts
++++ b/apps/web/src/components/chat/externalLinkContextMenu.ts
+@@ -2,18 +2,27 @@
+ import { msg } from "gt-react";
+ 
+ import { m } from "../../i18n/messages";
++import { getIgorChromeProfiles, openInIgorChromeProfile } from "./igorClient";
++
++type ChromeProfileAction = `chrome-profile:${string}`;
++
++function isChromeProfileAction(action: string): action is ChromeProfileAction {
++  return action.startsWith("chrome-profile:");
++}
+ 
+ type ExternalLinkContextMenuAction =
+   | "open-in-preview"
+   | "open-external"
+   | "copy-link"
+   | "link-to-thread"
+-  | "unlink-from-thread";
++  | "unlink-from-thread"
++  | ChromeProfileAction;
+ 
+ type ExternalLinkContextMenuFailureOperation =
+   | "show-link-context-menu"
+   | "open-link-in-preview"
+   | "open-link-external"
++  | "open-link-in-chrome-profile"
+   | "copy-link"
+   | "link-pull-request-to-thread"
+   | "unlink-pull-request-from-thread";
+@@ -24,7 +33,10 @@
+   "copy-link": "copy-link",
+   "link-to-thread": "link-pull-request-to-thread",
+   "unlink-from-thread": "unlink-pull-request-from-thread",
+-} as const satisfies Record<ExternalLinkContextMenuAction, ExternalLinkContextMenuFailureOperation>;
++} as const satisfies Record<
++  Exclude<ExternalLinkContextMenuAction, ChromeProfileAction>,
++  ExternalLinkContextMenuFailureOperation
++>;
+ 
+ const EXTERNAL_LINK_CONTEXT_MENU_ITEMS = [
+   { id: "open-in-preview", label: msg("Open in integrated browser") },
+@@ -58,6 +70,7 @@
+   readonly href: string;
+   readonly position: { readonly x: number; readonly y: number };
+   readonly canOpenInPreview?: boolean;
++  readonly chromeProfiles?: boolean;
+   readonly threadLinkAction?: "link-to-thread" | "unlink-from-thread" | undefined;
+   readonly showContextMenu: (
+     items: readonly ContextMenuItem<ExternalLinkContextMenuAction>[],
+@@ -96,6 +109,7 @@
+   href,
+   position,
+   canOpenInPreview = true,
++  chromeProfiles = false,
+   threadLinkAction,
+   showContextMenu,
+   openInPreview,
+@@ -104,12 +118,20 @@
+   updateThreadLink,
+   reportFailure,
+ }: ShowExternalLinkContextMenuOptions): Promise<void> {
++  const igor = chromeProfiles ? await getIgorChromeProfiles() : null;
++  const profileItems = (igor?.profiles ?? []).map(
++    (profile): ContextMenuItem<ChromeProfileAction> => ({
++      id: `chrome-profile:${profile.id}`,
++      label: m(msg`Open in Chrome · ${{ profile: profile.name || profile.id }}`),
++    }),
++  );
++  const items = externalLinkContextMenuItems({ canOpenInPreview, threadLinkAction }).flatMap(
++    (item) => (item.id === "open-external" ? [item, ...profileItems] : [item]),
++  );
++
+   let action: ExternalLinkContextMenuAction | null;
+   try {
+-    action = await showContextMenu(
+-      externalLinkContextMenuItems({ canOpenInPreview, threadLinkAction }),
+-      position,
+-    );
++    action = await showContextMenu(items, position);
+   } catch (cause) {
+     reportFailure("show-link-context-menu", cause);
+     return;
+@@ -120,12 +142,22 @@
+       await openInPreview(href);
+     } else if (action === "open-external") {
+       await openExternal(href);
++    } else if (action && isChromeProfileAction(action) && igor) {
++      const profile = igor.profiles.find((entry) => action === `chrome-profile:${entry.id}`);
++      if (profile) await openInIgorChromeProfile(igor.connection, profile.id, href);
+     } else if (action === "copy-link") {
+       await copyLink(href);
+     } else if (action === "link-to-thread" || action === "unlink-from-thread") {
+       await updateThreadLink?.(href, action === "link-to-thread");
+     }
+   } catch (cause) {
+-    if (action) reportFailure(FAILURE_OPERATION_BY_ACTION[action], cause);
++    if (action) {
++      reportFailure(
++        isChromeProfileAction(action)
++          ? "open-link-in-chrome-profile"
++          : FAILURE_OPERATION_BY_ACTION[action],
++        cause,
++      );
++    }
+   }
+ }
+--- a/apps/web/src/components/ChatMarkdown.tsx
++++ b/apps/web/src/components/ChatMarkdown.tsx
+@@ -255,6 +255,7 @@
+ const isAssetNotFoundError = Schema.is(AssetWorkspaceAssetNotFoundError);
+ 
+ interface ChatMarkdownProps {
++  chromeProfiles?: boolean;
+   renderInsights?: boolean;
+   previewMarkdownFences?: boolean;
+   /** Compact markdown transforms remove blocks before rendering inside a label. */
+@@ -610,6 +611,7 @@
+     onTaskListChange,
+     isStreaming = false,
+     previewMarkdownFences = false,
++    chromeProfiles = false,
+     skills = EMPTY_MARKDOWN_SKILLS,
+     onUseArtifactTemplate,
+     onRunShellCommand,
+@@ -1147,6 +1149,7 @@
+ 
+   const componentState = {
+     agentDirectories,
++    chromeProfiles,
+     canOperateHost,
+     canOperatePreview,
+     cwd,
+@@ -1382,6 +1385,7 @@
+   a: function MarkdownAnchor({ node, href, children, title: _title, ...props }) {
+     const gt = useGT();
+     const {
++      chromeProfiles,
+       canOperateHost,
+       canOperatePreview,
+       cwd,
+@@ -1635,6 +1639,7 @@
+                   : "link-to-thread";
+             void showExternalLinkContextMenu({
+               href,
++              chromeProfiles: chromeProfiles && loopbackWebPort(href) === null,
+               canOpenInPreview,
+               threadLinkAction,
+               position: { x: event.clientX, y: event.clientY },
+@@ -1658,6 +1663,15 @@
+               updateThreadLink: updateThreadPullRequestLink,
+               reportFailure: (operation, cause) => {
+                 reportMarkdownActionFailure({ operation, target: href }, cause);
++                if (operation === "open-link-in-chrome-profile") {
++                  toastManager.add(
++                    stackedThreadToast({
++                      type: "error",
++                      title: gt`Unable to open in Chrome`,
++                      description: gt`Check that Igor is running and the Chrome profile is available.`,
++                    }),
++                  );
++                }
+                 if (
+                   operation === "link-pull-request-to-thread" ||
+                   operation === "unlink-pull-request-from-thread"
+--- a/apps/web/src/components/chat/TimelineAssistantRows.tsx
++++ b/apps/web/src/components/chat/TimelineAssistantRows.tsx
+@@ -71,6 +71,7 @@
+           >
+             <ChatMarkdown
+               text={messageText}
++              chromeProfiles
+               renderInsights
+               previewMarkdownFences
+               cwd={ctx.markdownCwd}
+@@ -133,6 +134,7 @@
+       >
+         <ChatMarkdown
+           text={row.text}
++          chromeProfiles
+           previewMarkdownFences
+           cwd={ctx.markdownCwd}
+           threadRef={ctx.threadRef ?? undefined}
+--- a/apps/web/src/components/chat/TimelineUserMessageRow.tsx
++++ b/apps/web/src/components/chat/TimelineUserMessageRow.tsx
+@@ -1424,6 +1424,7 @@
+   return (
+     <ChatMarkdown
+       text={props.text}
++      chromeProfiles
+       cwd={props.markdownCwd}
+       threadRef={ctx.threadRef ?? undefined}
+       skills={props.skills}

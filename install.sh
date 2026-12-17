@@ -3,6 +3,12 @@
 
 set -euo pipefail
 
+WITH_IGOR=no
+case "${1:-}" in
+  --with-igor) WITH_IGOR=yes; shift ;;
+esac
+[ "$#" -eq 0 ] || { echo "Usage: bash ./install.sh [--with-igor]" >&2; exit 2; }
+
 UPSTREAM="https://github.com/pingdotgg/t3code.git"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -10,6 +16,7 @@ HOME_DIR="${MY_T3_FRONTEND_HOME:-$HOME/.my-t3-frontend}"
 T3_HOME="${T3CODE_HOME:-$HOME/.t3}"
 SRC="$HOME_DIR/src"
 FRONTEND="$SCRIPT_DIR/dist"
+IGOR="$SCRIPT_DIR/integrations/igor"
 
 if [ -t 1 ]; then C='\033[36m'; G='\033[32m'; R='\033[31m'; B='\033[1m'; N='\033[0m'; else C= G= R= B= N=; fi
 step() { printf "\n${C}> %s${N}\n" "$1"; }
@@ -68,6 +75,13 @@ for patch in "$SCRIPT_DIR"/patches/*.patch; do
   git -C "$SRC" apply --whitespace=nowarn "$patch" ||
     fail "$(basename "$patch") does not apply to T3 Code $VERSION. Update the patch and rerun."
 done
+
+if [ "$WITH_IGOR" = yes ] || bash "$IGOR/install.sh" is-installed; then
+  step "Adding Igor's Chrome profile menu"
+  git -C "$SRC" apply "$IGOR/patches/chrome-profile-menu.patch" ||
+    fail "The Igor menu patch does not apply to T3 Code $VERSION."
+  cp "$IGOR/igorClient.ts" "$SRC/apps/web/src/components/chat/igorClient.ts"
+fi
 
 # Build from the checked-out plugin commit so the usage patch stack stays reproducible.
 USAGE_PATH="plugins/usage-rings"
@@ -132,6 +146,12 @@ for patch in "$SCRIPT_DIR"/integrations/fleet/patches/*.patch; do
 done
 node "$SCRIPT_DIR/integrations/fleet/add-fleet.cjs" "$NEXT/build" "$FLEET" ||
   fail "Fleet could not attach to T3 Code $VERSION. Its bindings may need updating."
+
+if [ "$WITH_IGOR" = yes ]; then
+  step "Installing Igor for this macOS user"
+  bash "$IGOR/install.sh" install || fail "Could not install Igor. The previous frontend is still available."
+fi
+bash "$IGOR/install.sh" configure "$NEXT/build" || fail "Could not configure the frontend for Igor."
 
 # 8. Publish to the fixed folder T3 Code watches; it reloads when index.html lands.
 step "Installing to $FRONTEND"

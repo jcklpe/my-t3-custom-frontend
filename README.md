@@ -31,3 +31,18 @@ bash ./install.sh
 In T3 Code, choose **View → Use Custom Frontend…**, paste the `dist/` path copied by the installer, and select **Trust and Use**. Run the same installer after T3 updates. Set `T3_VERSION` to build against a specific release tag. **View → Restore Bundled Frontend** switches back to the bundled UI.
 
 The build enlarges in-app context-menu rows and uses the optional 16-color terminal palette from [My T3 Theme](https://github.com/jcklpe/my-t3-theme).
+
+## Igor on macOS
+Igor is an optional Mac companion that lets you choose which Chrome profile opens a chat link. Right-click an HTTP or HTTPS link in a sent T3 message and choose **Open in Chrome · Profile name**. Igor reads your existing Chrome profiles from this Mac. The choice applies to that click, and T3 still uses its usual port forwarding for localhost links.
+
+With Google Chrome in `/Applications` and Rust installed, run:
+
+```sh
+bash ./install.sh --with-igor
+```
+
+Use the resulting `dist/` as your T3 custom frontend. The installer builds [Igor](integrations/igor), starts it as a per-user macOS LaunchAgent, and pairs it with the frontend using a token generated on your Mac. Regular frontend rebuilds reuse that pairing. Keep the generated `dist/igor-connection.json` private.
+
+If the profile choices are missing, check that T3 is using the Igor-enabled frontend and that Chrome has at least one profile. Rerun the opt-in installer to restart Igor and refresh the frontend build.
+
+To turn Igor off, run `bash integrations/igor/install.sh uninstall`. The profile choices disappear when the service stops.
