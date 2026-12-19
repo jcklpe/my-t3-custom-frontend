@@ -1,0 +1,144 @@
+diff --git a/apps/web/src/components/DiffWorkerPoolProvider.tsx b/apps/web/src/components/DiffWorkerPoolProvider.tsx
+--- a/apps/web/src/components/DiffWorkerPoolProvider.tsx
++++ b/apps/web/src/components/DiffWorkerPoolProvider.tsx
+@@ -8,6 +8,7 @@
+ import { resolveDiffThemeName } from "../lib/diffRendering";
+ import { PREFERRED_HIGHLIGHTER } from "../lib/syntaxHighlighting";
+ import { subscribeToThemeSyntax } from "../themePalette";
++import { EnzoPreviewWorker, isEnzoSource } from "./files/EnzoPreviewWorker";
+ 
+ export class DiffWorkerError extends Schema.TaggedError<DiffWorkerError>()("DiffWorkerError", {
+   operation: Schema.Literals(["create-worker", "get-render-options", "set-render-options"]),
+@@ -157,7 +158,21 @@
+   );
+ }
+ 
+-export function DiffWorkerPoolProvider({ children }: { children?: ReactNode }) {
++export function DiffWorkerPoolProvider({
++  children,
++  sourcePath,
++}: {
++  children?: ReactNode;
++  sourcePath?: string | undefined;
++}) {
++  return isEnzoSource(sourcePath) ? (
++    <EnzoPreviewWorker>{children}</EnzoPreviewWorker>
++  ) : (
++    <StandardDiffWorkerPoolProvider>{children}</StandardDiffWorkerPoolProvider>
++  );
++}
++
++function StandardDiffWorkerPoolProvider({ children }: { children?: ReactNode }) {
+   const workerPool = useDiffWorkerPool();
+ 
+   return (
+diff --git a/apps/web/src/components/diffs/StyledDiffCodeView.tsx b/apps/web/src/components/diffs/StyledDiffCodeView.tsx
+--- a/apps/web/src/components/diffs/StyledDiffCodeView.tsx
++++ b/apps/web/src/components/diffs/StyledDiffCodeView.tsx
+@@ -227,6 +227,7 @@
+   readonly options?: StyledDiffCodeViewOptions<LAnnotation>;
+   readonly viewerRef?: Ref<CodeViewHandle<LAnnotation, undefined>>;
+   readonly unsafeCSSExtra?: string;
++  readonly sourcePath?: string;
+ };
+ 
+ export function StyledDiffCodeView<LAnnotation = undefined>({
+@@ -234,6 +235,7 @@
+   viewerRef,
+   className,
+   unsafeCSSExtra,
++  sourcePath,
+   ...props
+ }: StyledDiffCodeViewProps<LAnnotation>) {
+   const gt = useGT();
+@@ -245,7 +247,7 @@
+   content: "" / ${JSON.stringify(gt({ context: "diff line, read by screen readers" })`Added`)};
+ }`;
+   return (
+-    <DiffWorkerPoolProvider>
++    <DiffWorkerPoolProvider sourcePath={sourcePath}>
+       <CodeView<LAnnotation>
+         {...props}
+         {...(viewerRef ? { ref: viewerRef } : {})}
+diff --git a/apps/web/src/components/files/ReadOnlySourcePreview.tsx b/apps/web/src/components/files/ReadOnlySourcePreview.tsx
+--- a/apps/web/src/components/files/ReadOnlySourcePreview.tsx
++++ b/apps/web/src/components/files/ReadOnlySourcePreview.tsx
+@@ -9,6 +9,7 @@
+ import { PREFERRED_HIGHLIGHTER } from "~/lib/syntaxHighlighting";
+ 
+ import { FILE_LINK_REVEAL_UNSAFE_CSS, isScopedSelectAllEvent } from "./fileSurfaceChrome";
++import { ENZO_PREVIEW_CSS, ENZO_THEME_NAME, isEnzoSource } from "./EnzoPreviewWorker";
+ import { SourceSelection } from "./sourceSelection";
+ 
+ function isEditableElement(node: EventTarget) {
+@@ -50,6 +51,7 @@
+ }) {
+   const resolvedTheme = useRenderedAppearance();
+   const diffThemeName = useDiffThemeName(resolvedTheme);
++  const isEnzo = isEnzoSource(props.name);
+   const defaultWordWrap = useClientSettings((settings) => settings.wordWrap);
+   const wordWrap = props.wordWrap ?? defaultWordWrap;
+   const { text, onPostRender } = props;
+@@ -152,16 +154,17 @@
+         key={`${props.name}:${resolvedTheme}`}
+         className="file-preview-virtualizer min-h-0 flex-1 overflow-auto"
+         items={items}
+-        unsafeCSSExtra={READ_ONLY_SOURCE_UNSAFE_CSS}
++        sourcePath={props.name}
++        unsafeCSSExtra={isEnzo ? READ_ONLY_SOURCE_UNSAFE_CSS + ENZO_PREVIEW_CSS : READ_ONLY_SOURCE_UNSAFE_CSS}
+         options={{
+           disableFileHeader: true,
+           overflow: wordWrap ? "wrap" : "scroll",
+-          theme: diffThemeName,
++          theme: isEnzo ? ENZO_THEME_NAME : diffThemeName,
+           preferredHighlighter: PREFERRED_HIGHLIGHTER,
+           ...(props.tokenizeMaxLength === undefined
+             ? {}
+             : { tokenizeMaxLength: props.tokenizeMaxLength }),
+-          themeType: resolvedTheme,
++          themeType: isEnzo ? "dark" : resolvedTheme,
+           onPostRender: drawSelection,
+         }}
+       />
+diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
+--- a/apps/web/src/components/files/FilePreviewPanel.tsx
++++ b/apps/web/src/components/files/FilePreviewPanel.tsx
+@@ -43,6 +43,7 @@
+ } from "@pierre/diffs/edit";
+ import { EditProvider, File, Virtualizer } from "@pierre/diffs/react";
+ import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
++import { ENZO_PREVIEW_CSS, ENZO_THEME_NAME, isEnzoSource } from "./EnzoPreviewWorker";
+ import { useEditableAfterHighlight } from "./useEditableAfterHighlight";
+ import { useFilesystemReadAccess } from "~/state/filesystem";
+ import {
+@@ -976,6 +977,7 @@
+   onEditorChange,
+ }: EditableFileSurfaceProps) {
+   const diffThemeName = useDiffThemeName(resolvedTheme);
++  const isEnzo = isEnzoSource(relativePath);
+   const messages = useMessages();
+   const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
+   const removeReviewComment = useComposerDraftStore((store) => store.removeReviewComment);
+@@ -1215,10 +1217,10 @@
+               onLineSelectionChange: setSelectedRange,
+               onLineSelectionEnd: handleLineSelectionEnd,
+               overflow: wordWrap ? "wrap" : "scroll",
+-              theme: diffThemeName,
++              theme: isEnzo ? ENZO_THEME_NAME : diffThemeName,
+               preferredHighlighter: PREFERRED_HIGHLIGHTER,
+-              themeType: resolvedTheme,
+-              unsafeCSS: FILE_LINK_REVEAL_UNSAFE_CSS,
++              themeType: isEnzo ? "dark" : resolvedTheme,
++              unsafeCSS: isEnzo ? FILE_LINK_REVEAL_UNSAFE_CSS + ENZO_PREVIEW_CSS : FILE_LINK_REVEAL_UNSAFE_CSS,
+               onPostRender: handlePostRender,
+             }}
+             selectedLines={selectedRange}
+@@ -2210,7 +2212,7 @@
+                 wordWrap={wordWrap}
+               />
+             ) : (
+-              <DiffWorkerPoolProvider>
++              <DiffWorkerPoolProvider sourcePath={relativePath}>
+                 <EditableFileSurface
+                   key={`${threadRef.threadId}:${relativePath}:${resolvedTheme}`}
+                   environmentId={environmentId}

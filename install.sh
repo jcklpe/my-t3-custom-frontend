@@ -118,6 +118,20 @@ else
   echo "  Skipping Markdown review: this submodule commit contains planning docs only."
 fi
 
+ENZO_SOURCE="${ENZO_VSCODE_DIR:-$HOME/work/enzo-lang/enzo-vscode}"
+if [ -d "$ENZO_SOURCE" ] || [ -n "${ENZO_VSCODE_DIR:-}" ]; then
+  step "Adding Enzo source highlighting"
+  ENZO="$SCRIPT_DIR/integrations/enzo"
+  ENZO_FILES="$SRC/apps/web/src/components/files"
+  [ -f "$ENZO_SOURCE/syntaxes/enzo.tmLanguage.json" ] &&
+    [ -f "$ENZO_SOURCE/themes/enzo-theme.json" ] ||
+    fail "Enzo grammar and theme not found. Set ENZO_VSCODE_DIR to the enzo-vscode folder."
+  git -C "$SRC" apply --whitespace=nowarn "$ENZO/code-preview.patch" ||
+    fail "The Enzo preview patch does not apply to T3 Code $VERSION."
+  cp "$ENZO/EnzoPreviewWorker.tsx" "$ENZO_FILES/"
+  cp "$ENZO_SOURCE/syntaxes/enzo.tmLanguage.json" "$ENZO_SOURCE/themes/enzo-theme.json" "$ENZO_FILES/"
+fi
+
 # 6. Build.
 step "Installing dependencies (first run takes a few minutes)"
 (cd "$SRC" && vp install)
