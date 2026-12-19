@@ -33,7 +33,7 @@ In T3 Code, choose **View → Use Custom Frontend…**, paste the `dist/` path c
 The build enlarges in-app context-menu rows and uses the optional 16-color terminal palette from [My T3 Theme](https://github.com/jcklpe/my-t3-theme).
 
 ## Enzo source previews
-When `~/work/enzo-lang/enzo-vscode` exists, the installer uses its TextMate grammar and VS Code palette to highlight `.enzo` files in T3’s source preview. Set `ENZO_VSCODE_DIR` to point to a checkout in another location. Rebuild the frontend after updating the grammar or palette. [Enzo language](https://github.com/jcklpe/enzo-lang)
+When `~/work/enzo-lang/enzo-vscode` exists, the installer uses its TextMate grammar to highlight `.enzo` files with the active T3 code theme. Set `ENZO_VSCODE_DIR` to point to a checkout in another location. Rebuild the frontend after updating the grammar. [Enzo language](https://github.com/jcklpe/enzo-lang)
 
 ## Igor on macOS
 Igor is an optional Mac companion that lets you choose which Chrome profile opens a chat link. Right-click an HTTP or HTTPS link in a sent T3 message and choose **Open in Chrome · Profile name**. Igor reads your existing Chrome profiles from this Mac. The choice applies to that click, and T3 still uses its usual port forwarding for localhost links.
