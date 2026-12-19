@@ -14,6 +14,9 @@ See the session and weekly limits for each Claude and Codex account in the sideb
 
 ![Three usage rings for sample accounts, with the Codex School monthly spend tooltip open](docs/screenshots/usage-rings.png)
 
+### Theme Reload
+Reload an imported theme from its JSON file after editing it, without removing and re-importing it. Select the reload button beside **Edit theme** in **Settings → Appearance**, choose the file once, and later reloads use the same file. [Theme Reload plugin](https://github.com/jcklpe/theme-reload-t3-plugin).
+
 ### Fleet
 See what your agents are doing across connected machines and open their threads from a shared canvas. Fleet’s upstream source lives in `plugins/t3-grid`. The adapter and patches in `integrations/fleet/` add Fleet to the finished build and keep usage meters in the T3 sidebar. [Fleet upstream](https://github.com/Lxvi101/t3-grid).
 

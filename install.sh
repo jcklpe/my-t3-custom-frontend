@@ -118,6 +118,20 @@ else
   echo "  Skipping Markdown review: this submodule commit contains planning docs only."
 fi
 
+THEME_RELOAD_PATH="plugins/theme-reload"
+THEME_RELOAD_SRC="$SCRIPT_DIR/$THEME_RELOAD_PATH"
+step "Adding theme reload"
+if [ ! -e "$THEME_RELOAD_SRC/.git" ]; then
+  git -C "$SCRIPT_DIR" submodule update --init "$THEME_RELOAD_PATH" ||
+    fail "Couldn't fetch the Theme Reload plugin."
+fi
+(
+  theme_reload_export="$(mktemp -d)" || exit 1
+  trap 'rm -rf "$theme_reload_export"' EXIT
+  git -C "$THEME_RELOAD_SRC" archive HEAD | tar -x -C "$theme_reload_export" &&
+    bash "$theme_reload_export/apply.sh" "$SRC"
+) || fail "Theme reload does not apply to T3 Code $VERSION. The installed frontend is still available."
+
 ENZO_SOURCE="${ENZO_VSCODE_DIR:-$HOME/work/enzo-lang/enzo-vscode}"
 if [ -d "$ENZO_SOURCE" ] || [ -n "${ENZO_VSCODE_DIR:-}" ]; then
   step "Adding Enzo source highlighting"

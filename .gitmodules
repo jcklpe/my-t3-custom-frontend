@@ -7,3 +7,6 @@
 [submodule "plugins/usage-rings"]
 	path = plugins/usage-rings
 	url = https://github.com/jcklpe/usage-rings-t3-plugin.git
+[submodule "plugins/theme-reload"]
+	path = plugins/theme-reload
+	url = https://github.com/jcklpe/theme-reload-t3-plugin.git
