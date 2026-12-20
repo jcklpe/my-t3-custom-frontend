@@ -152,3 +152,38 @@ new file mode 100644
 +  }
 +  return target;
 +}
+diff --git a/apps/web/src/components/ChatMarkdown.tsx b/apps/web/src/components/ChatMarkdown.tsx
+--- a/apps/web/src/components/ChatMarkdown.tsx
++++ b/apps/web/src/components/ChatMarkdown.tsx
+@@ -17,5 +17,5 @@
+ import { maskMarkdownFrontmatter } from "@t3tools/shared/markdownFrontmatter";
+ import { taskListMarkerOffset } from "@t3tools/shared/markdownTaskEdits";
+-import { isHostPath, resolveWorkspaceFilePath } from "@t3tools/shared/path";
++import { isHostPath, resolveWorkspaceFilePath, workspaceRelativeFilePath } from "@t3tools/shared/path";
+ import { usePullRequestLinking } from "~/hooks/usePullRequestLinking";
+ import {
+@@ -1003,14 +1003,14 @@
+         (project) => project.environmentId === environmentId && project.id === shell?.projectId,
+       )?.workspaceRoot;
+-    const openAt = (path: string) =>
+-      useRightPanelStore
+-        .getState()
+-        .openFile(
+-          threadRef,
+-          cwd && panelRoot !== undefined && cwd !== panelRoot
+-            ? resolveWorkspaceFilePath(path, cwd)
+-            : path,
+-          fileLinkMeta.line,
+-        );
++    const openAt = (path: string) => {
++      const target = cwd && panelRoot !== undefined && cwd !== panelRoot
++        ? resolveWorkspaceFilePath(path, cwd)
++        : path;
++      useRightPanelStore.getState().openFile(
++        threadRef,
++        workspaceRelativeFilePath(target, panelRoot) ?? target,
++        fileLinkMeta.line,
++      );
++    };
+     if (
+       fileLinkMeta.workspaceLookupPath === null ||
