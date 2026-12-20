@@ -74,12 +74,10 @@ diff --git a/apps/web/src/components/files/ReadOnlySourcePreview.tsx b/apps/web/
 diff --git a/apps/web/src/components/files/FilePreviewPanel.tsx b/apps/web/src/components/files/FilePreviewPanel.tsx
 --- a/apps/web/src/components/files/FilePreviewPanel.tsx
 +++ b/apps/web/src/components/files/FilePreviewPanel.tsx
-@@ -2210,7 +2210,7 @@
+@@ -2210,5 +2210,5 @@
                  wordWrap={wordWrap}
                />
              ) : (
 -              <DiffWorkerPoolProvider>
 +              <DiffWorkerPoolProvider sourcePath={relativePath}>
                  <EditableFileSurface
-                   key={`${threadRef.threadId}:${relativePath}:${resolvedTheme}`}
-                   environmentId={environmentId}
