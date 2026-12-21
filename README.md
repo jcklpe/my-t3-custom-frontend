@@ -18,7 +18,10 @@ See the session and weekly limits for each Claude and Codex account in the sideb
 Reload an imported theme from its JSON file after editing it, without removing and re-importing it. Select the reload button beside **Edit theme** in **Settings → Appearance**, choose the file once, and later reloads use the same file. [Theme Reload plugin](https://github.com/jcklpe/theme-reload-t3-plugin).
 
 ### Flank
-Edit writable JSON, JSONC, and Python files directly in T3. Flank uses T3’s autosave. Posting a comment opens the Review sidebar and attaches the quoted code to the chat draft. [Flank plugin](https://github.com/jcklpe/flank-t3-plugin).
+Edit writable JSON, JSONC, and Python files directly in T3. Flank uses T3’s autosave and attaches code selections to chat. [Flank plugin](https://github.com/jcklpe/flank-t3-plugin).
+
+### Collaborative Code Review
+Select code in Flank and post a comment. The Review sidebar keeps it with the file and attaches the quoted code to your chat draft. Quotes use dark syntax highlighting, and clicking a line reference jumps to the matching passage. [Collaborative Code Review plugin](https://github.com/jcklpe/collaborative-code-review-t3-plugin).
 
 ### Scopefold
 Follow nested blocks and fold them inline in JSON, JSONC, and Python code in chat or in the file panel. With Flank, the same guides and controls stay visible while you edit. Scopefold also supports Enzo when its integration is enabled. [Scopefold plugin](https://github.com/jcklpe/scopefold-t3-plugin).

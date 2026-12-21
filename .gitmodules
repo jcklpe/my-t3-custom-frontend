@@ -16,3 +16,6 @@
 [submodule "plugins/flank-t3-plugin"]
 	path = plugins/flank-t3-plugin
 	url = https://github.com/jcklpe/flank-t3-plugin.git
+[submodule "plugins/collaborative-code-review-t3-plugin"]
+	path = plugins/collaborative-code-review-t3-plugin
+	url = https://github.com/jcklpe/collaborative-code-review-t3-plugin.git

@@ -146,6 +146,20 @@ fi
     bash "$flank_export/apply.sh" "$SRC"
 ) || fail "The Flank patch does not apply to T3 Code $VERSION. The installed frontend is still available."
 
+CODE_REVIEW_PATH="plugins/collaborative-code-review-t3-plugin"
+CODE_REVIEW_SRC="$SCRIPT_DIR/$CODE_REVIEW_PATH"
+step "Adding Collaborative Code Review"
+if [ ! -e "$CODE_REVIEW_SRC/.git" ]; then
+  git -C "$SCRIPT_DIR" submodule update --init "$CODE_REVIEW_PATH" ||
+    fail "Couldn't fetch the Collaborative Code Review plugin."
+fi
+(
+  code_review_export="$(mktemp -d)" || exit 1
+  trap 'rm -rf "$code_review_export"' EXIT
+  git -C "$CODE_REVIEW_SRC" archive HEAD | tar -x -C "$code_review_export" &&
+    bash "$code_review_export/apply.sh" "$SRC"
+) || fail "Collaborative Code Review could not extend Flank. The installed frontend is still available."
+
 SCOPEFOLD_PATH="plugins/scopefold-t3-plugin"
 SCOPEFOLD_SRC="$SCRIPT_DIR/$SCOPEFOLD_PATH"
 step "Adding Scopefold"
