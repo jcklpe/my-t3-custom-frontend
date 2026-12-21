@@ -19,11 +19,9 @@ Per-account rings, school marks and the spend ring are built and confirmed in T3
 
 ## To Do
 
-## Ready for Human QA
-- Auto-hide used-up rings: an account or provider whose session, weekly or spend limit is used up disappears from the sidebar, and returns once its reset time passes. Built for T3 Code 0.1.16-nightly.20261211.6068 and type-checked. Check in the live sidebar the next time an account runs out, and that **Usage → Limits** still lists it.
-  - QA on 2026-12-11: Antigravity stayed visible with its Gemini weekly quota used up, and the personal Codex ring disappeared. `agy usage --json` showed the Gemini weekly bucket at 0.86% remaining, which the pool rounds to 1% left, so the exactly-0% rule missed it. Changed the rule to 99% used on unrounded member readings, rebuilt and type-checked. Codex is recorded under Done.
-
 ## Done
+- Live QA for used-up usage-ring auto-hide closed by the maintainer. See the usage limits panel for the account balance and reset time.
+  - QA on 2026-12-11: Antigravity stayed visible with its Gemini weekly quota used up, and the personal Codex ring disappeared. `agy usage --json` showed the Gemini weekly bucket at 0.86% remaining, which the pool rounds to 1% left, so the exactly-0% rule missed it. Changed the rule to 99% used on unrounded member readings, rebuilt and type-checked. Codex is recorded under Done.
 - Give accounts with one reported allowance a full ring. The live T3 sidebar showed the weekly-only Codex meter using the whole track. Rendering checks also covered the session-only, session-and-weekly, and monthly spend layouts.
 - One ring per Claude and Codex account, with burnt-orange logos for school accounts. Committed before this spike opened, with trailer `Patch: account-usage-rings`. The user found Claude School missing: it is spend-capped and reported no session or weekly window.
 - Chart spend-capped accounts in a ring. T3 already reads a monthly spend percentage for such Claude accounts; the sidebar dropped them because it drew only session and weekly windows. Committed before this spike opened, with trailer `Patch: spend-usage-ring`. User confirmed the Claude School ring appears.
