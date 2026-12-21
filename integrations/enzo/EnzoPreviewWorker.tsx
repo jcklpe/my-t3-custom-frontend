@@ -1,9 +1,7 @@
 import {
-  getResolvedOrResolveTheme,
   getSharedHighlighter,
   registerCustomLanguage,
   registerCustomTheme,
-  type DiffsTheme,
 } from "@pierre/diffs";
 import { WorkerPoolContext } from "@pierre/diffs/react";
 import { WorkerPoolManager } from "@pierre/diffs/worker";
@@ -14,50 +12,8 @@ import { getRenderedAppearance, subscribeRenderedAppearance } from "../../hooks/
 import { resolveDiffThemeName } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import { subscribeToThemeSyntax } from "../../themePalette";
+import { loadEnzoTextMateTheme } from "./enzoTextMateTheme";
 import { FileSurfaceLoading } from "./fileSurfaceChrome";
-
-// Match TextMate scopes in the Enzo grammar to the token categories used by T3's code theme.
-const scopeByToken = {
-  comment: "comment",
-  string: "string",
-  "string.escape": "constant.character.escape",
-  number: "constant.numeric",
-  constant: "constant.language",
-  boolean: "constant.language.true-false",
-  keyword: "keyword",
-  "keyword.control": "keyword.control",
-  "keyword.return": "keyword.control.return",
-  operator: "keyword.operator",
-  "operator.assignment": "keyword.operator.assignment",
-  function: "entity.name.function, variable.function",
-  "function.method": "entity.name.function.property",
-  type: "entity.name.type",
-  "type.builtin": "support.type",
-  variable: "variable",
-  "variable.parameter": "variable.parameter",
-  property: "entity.name.property, variable.other.property",
-  punctuation: "punctuation",
-  "punctuation.delimiter": "punctuation.separator, punctuation.accessor",
-  "punctuation.bracket": "punctuation.section, punctuation.definition.blueprint",
-};
-
-type Syntax = NonNullable<NonNullable<DiffsTheme["zed"]>["style"]["syntax"]>;
-
-function tokenSettings(syntax: Syntax, token: string, foreground: string) {
-  const parent = token.includes(".") ? token.slice(0, token.lastIndexOf(".")) : "";
-  const style = syntax[token] ?? syntax[parent];
-  if (typeof style === "string") return { foreground: style, fontStyle: "" };
-  const fontStyle = [
-    style?.font_style === "italic" && "italic",
-    style?.font_weight === 700 && "bold",
-  ];
-  const parentStyle = syntax[parent];
-  const parentColor = typeof parentStyle === "string" ? parentStyle : parentStyle?.color;
-  return {
-    foreground: style?.color ?? parentColor ?? foreground,
-    fontStyle: fontStyle.filter(Boolean).join(" "),
-  };
-}
 
 const registeredThemes = new Set<string>();
 
@@ -67,19 +23,7 @@ function resolveEnzoTheme() {
     registeredThemes.add(name);
     registerCustomTheme(
       name,
-      async () => {
-        const theme = await getResolvedOrResolveTheme(name, PREFERRED_HIGHLIGHTER);
-        const syntax = theme.zed?.style.syntax ?? {};
-        return {
-          name,
-          type: theme.type,
-          colors: { ...theme.colors, "editor.foreground": theme.fg, "editor.background": theme.bg },
-          tokenColors: Object.entries(scopeByToken).map(([token, scope]) => ({
-            scope: scope.split(", "),
-            settings: tokenSettings(syntax, token, theme.fg),
-          })),
-        };
-      },
+      () => loadEnzoTextMateTheme(name),
       "textmate",
     );
   }

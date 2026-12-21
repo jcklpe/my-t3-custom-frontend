@@ -17,6 +17,12 @@ See the session and weekly limits for each Claude and Codex account in the sideb
 ### Theme Reload
 Reload an imported theme from its JSON file after editing it, without removing and re-importing it. Select the reload button beside **Edit theme** in **Settings → Appearance**, choose the file once, and later reloads use the same file. [Theme Reload plugin](https://github.com/jcklpe/theme-reload-t3-plugin).
 
+### Flank
+Edit writable JSON, JSONC, and Python files directly in T3. Flank uses T3’s autosave and lets you attach selected code and a comment to the chat draft. [Flank plugin](https://github.com/jcklpe/flank-t3-plugin).
+
+### Scopefold
+Follow nested blocks and fold them inline in JSON, JSONC, and Python code in chat or in the file panel. With Flank, the same guides and controls stay visible while you edit. Scopefold also supports Enzo when its integration is enabled. [Scopefold plugin](https://github.com/jcklpe/scopefold-t3-plugin).
+
 ### Fleet
 See what your agents are doing across connected machines and open their threads from a shared canvas. Fleet’s upstream source lives in `plugins/t3-grid`. The adapter and patches in `integrations/fleet/` add Fleet to the finished build and keep usage meters in the T3 sidebar. [Fleet upstream](https://github.com/Lxvi101/t3-grid).
 
@@ -35,8 +41,8 @@ In T3 Code, choose **View → Use Custom Frontend…**, paste the `dist/` path c
 
 The build enlarges in-app context-menu rows and uses the optional 16-color terminal palette from [My T3 Theme](https://github.com/jcklpe/my-t3-theme).
 
-## Enzo source previews
-When `~/work/enzo-lang/enzo-vscode` exists, the installer uses its TextMate grammar to highlight `.enzo` files with the active T3 code theme. Set `ENZO_VSCODE_DIR` to point to a checkout in another location. Rebuild the frontend after updating the grammar. [Enzo language](https://github.com/jcklpe/enzo-lang)
+## Enzo syntax highlighting
+When `~/work/enzo-lang/enzo-vscode` exists, the installer uses its TextMate grammar to highlight `.enzo` files and fenced `enzo` blocks in chat with the active T3 code theme. Set `ENZO_VSCODE_DIR` to point to a checkout in another location. Rebuild the frontend after updating the grammar. [Enzo language](https://github.com/jcklpe/enzo-lang)
 
 ## Igor on macOS
 Igor is an optional Mac companion that lets you choose which Chrome profile opens a chat link. Right-click an HTTP or HTTPS link in a sent T3 message and choose **Open in Chrome · Profile name**. Igor reads your existing Chrome profiles from this Mac. The choice applies to that click, and T3 still uses its usual port forwarding for localhost links.

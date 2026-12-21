@@ -1,0 +1,111 @@
+diff --git a/apps/web/package.json b/apps/web/package.json
+index 44057377..e073ddcf 100644
+--- a/apps/web/package.json
++++ b/apps/web/package.json
+@@ -84,6 +84,7 @@
+     "react": "catalog:",
+     "react-dom": "catalog:",
+     "saxes": "6.0.0",
++    "shiki": "4.6.0",
+     "speech-rule-engine": "4.1.5",
+     "sql.js": "1.15.0",
+     "tailwind-merge": "^3.4.0",
+diff --git a/apps/web/src/components/chat/MarkdownCodeBlock.tsx b/apps/web/src/components/chat/MarkdownCodeBlock.tsx
+index 032d7153..72aa68a7 100644
+--- a/apps/web/src/components/chat/MarkdownCodeBlock.tsx
++++ b/apps/web/src/components/chat/MarkdownCodeBlock.tsx
+@@ -17,6 +17,8 @@ import {
+   hasSpecificPierreIconForFileName,
+   syntheticFileNameForLanguageId,
+ } from "../../pierre-icons";
++import "../files/enzoBracketLanguage";
++import { getEnzoChatHighlighter } from "../files/enzoChatHighlighting";
+ import { Button } from "../ui/button";
+ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+ import { HighlightedCodeLines } from "./HighlightedCodeLines";
+@@ -285,7 +287,9 @@ export function SuspenseShikiCodeBlock({
+ }: SuspenseShikiCodeBlockProps) {
+   const [hasStreamed, setHasStreamed] = useState(isStreaming);
+   if (isStreaming && !hasStreamed) setHasStreamed(true);
+-  const language = highlighterLanguageOf(extractFenceLanguage(className));
++  const fenceLanguage = extractFenceLanguage(className);
++  const language =
++    fenceLanguage.toLowerCase() === "enzo" ? "enzo" : highlighterLanguageOf(fenceLanguage);
+   const cacheKey = createHighlightCacheKey(code, language, themeName);
+   // Once lines are mounted individually, keep that renderer when streaming
+   // finishes so switching to cached HTML cannot clear an existing selection.
+@@ -330,19 +334,28 @@ function UncachedShikiCodeBlock({
+   isStreaming,
+   preserveLines,
+ }: UncachedShikiCodeBlockProps) {
+-  const highlighter = use(getSyntaxHighlighterPromise(language));
+-  const incrementalHighlight = preserveLines
+-    ? createIncrementalHighlightedDocument(highlighter, language, themeName)
+-    : null;
++  const highlighter = use(
++    language === "enzo" ? getEnzoChatHighlighter(themeName) : getSyntaxHighlighterPromise(language),
++  );
++  const incrementalHighlight =
++    preserveLines && "createStreamTokenizer" in highlighter
++      ? createIncrementalHighlightedDocument(highlighter, language, themeName)
++      : null;
+   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- disposes the incremental Shiki highlighter when it is replaced or the block unmounts
+   useEffect(() => () => incrementalHighlight?.dispose(), [incrementalHighlight]);
+   const highlighted = (() => {
+     const result = (() => {
+       try {
+         if (incrementalHighlight) return incrementalHighlight(code);
++        const tokenizeMaxLineLength = language === "enzo" ? 1_000 : undefined;
++        const options = {
++          lang: language,
++          theme: themeName,
++          ...(tokenizeMaxLineLength === undefined ? {} : { tokenizeMaxLineLength }),
++        };
+         return preserveLines
+-          ? highlightCodeToHast(highlighter, code, language, themeName)
+-          : highlighter.codeToHtml(code, { lang: language, theme: themeName });
++          ? highlightCodeToHast(highlighter, code, language, themeName, tokenizeMaxLineLength)
++          : highlighter.codeToHtml(code, options);
+       } catch (error) {
+         console.warn(
+           `Code highlighting failed for language "${language}", falling back to plain text.`,
+diff --git a/apps/web/src/lib/incrementalHighlighting.ts b/apps/web/src/lib/incrementalHighlighting.ts
+index b1df31cb..428e5479 100644
+--- a/apps/web/src/lib/incrementalHighlighting.ts
++++ b/apps/web/src/lib/incrementalHighlighting.ts
+@@ -46,12 +46,19 @@ function highlightedDocument(
+ }
+
+ export function highlightCodeToHast(
+-  highlighter: DiffsHighlighter,
++  highlighter: Pick<DiffsHighlighter, "codeToTokens">,
+   code: string,
+   language: string,
+   theme: DiffsThemeNames,
++  tokenizeMaxLineLength?: number,
+ ) {
+-  return highlightedDocument(highlighter.codeToTokens(code, { lang: language, theme }));
++  return highlightedDocument(
++    highlighter.codeToTokens(code, {
++      lang: language,
++      theme,
++      ...(tokenizeMaxLineLength === undefined ? {} : { tokenizeMaxLineLength }),
++    }),
++  );
+ }
+
+ export function createIncrementalHighlightedDocument(
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 5875da4b..848bf067 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -1543,6 +1543,9 @@ importers:
+       saxes:
+         specifier: 6.0.0
+         version: 6.0.0
++      shiki:
++        specifier: 4.6.0
++        version: 4.6.0
+       speech-rule-engine:
+         specifier: 4.1.5
+         version: 4.1.5

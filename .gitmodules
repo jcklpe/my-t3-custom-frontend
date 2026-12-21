@@ -10,3 +10,9 @@
 [submodule "plugins/theme-reload"]
 	path = plugins/theme-reload
 	url = https://github.com/jcklpe/theme-reload-t3-plugin.git
+[submodule "plugins/scopefold-t3-plugin"]
+	path = plugins/scopefold-t3-plugin
+	url = https://github.com/jcklpe/scopefold-t3-plugin.git
+[submodule "plugins/flank-t3-plugin"]
+	path = plugins/flank-t3-plugin
+	url = https://github.com/jcklpe/flank-t3-plugin.git

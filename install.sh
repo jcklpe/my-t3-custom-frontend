@@ -132,17 +132,49 @@ fi
     bash "$theme_reload_export/apply.sh" "$SRC"
 ) || fail "Theme reload does not apply to T3 Code $VERSION. The installed frontend is still available."
 
+FLANK_PATH="plugins/flank-t3-plugin"
+FLANK_SRC="$SCRIPT_DIR/$FLANK_PATH"
+step "Adding Flank"
+if [ ! -e "$FLANK_SRC/.git" ]; then
+  git -C "$SCRIPT_DIR" submodule update --init "$FLANK_PATH" ||
+    fail "Couldn't fetch the Flank plugin."
+fi
+(
+  flank_export="$(mktemp -d)" || exit 1
+  trap 'rm -rf "$flank_export"' EXIT
+  git -C "$FLANK_SRC" archive HEAD | tar -x -C "$flank_export" &&
+    bash "$flank_export/apply.sh" "$SRC"
+) || fail "The Flank patch does not apply to T3 Code $VERSION. The installed frontend is still available."
+
+SCOPEFOLD_PATH="plugins/scopefold-t3-plugin"
+SCOPEFOLD_SRC="$SCRIPT_DIR/$SCOPEFOLD_PATH"
+step "Adding Scopefold"
+if [ ! -e "$SCOPEFOLD_SRC/.git" ]; then
+  git -C "$SCRIPT_DIR" submodule update --init "$SCOPEFOLD_PATH" ||
+    fail "Couldn't fetch the Scopefold plugin."
+fi
+(
+  scopefold_export="$(mktemp -d)" || exit 1
+  trap 'rm -rf "$scopefold_export"' EXIT
+  git -C "$SCOPEFOLD_SRC" archive HEAD | tar -x -C "$scopefold_export" &&
+    bash "$scopefold_export/apply.sh" "$SRC"
+) || fail "The Scopefold patch does not apply to T3 Code $VERSION. The installed frontend is still available."
+
 ENZO_SOURCE="${ENZO_VSCODE_DIR:-$HOME/work/enzo-lang/enzo-vscode}"
 if [ -d "$ENZO_SOURCE" ] || [ -n "${ENZO_VSCODE_DIR:-}" ]; then
-  step "Adding Enzo source highlighting"
+  step "Adding Enzo syntax highlighting"
   ENZO="$SCRIPT_DIR/integrations/enzo"
   ENZO_FILES="$SRC/apps/web/src/components/files"
   [ -f "$ENZO_SOURCE/syntaxes/enzo.tmLanguage.json" ] ||
     fail "Enzo grammar not found. Set ENZO_VSCODE_DIR to the enzo-vscode folder."
   git -C "$SRC" apply --whitespace=nowarn "$ENZO/code-preview.patch" ||
     fail "The Enzo preview patch does not apply to T3 Code $VERSION."
-  cp "$ENZO/EnzoPreviewWorker.tsx" "$ENZO_FILES/"
+  git -C "$SRC" apply --whitespace=nowarn "$ENZO/chat-code.patch" ||
+    fail "The Enzo chat patch does not apply to T3 Code $VERSION."
+  cp "$ENZO/EnzoPreviewWorker.tsx" "$ENZO/enzoTextMateTheme.ts" "$ENZO/enzoChatHighlighting.ts" \
+     "$ENZO/enzoBracketLanguage.ts" "$ENZO_FILES/"
   cp "$ENZO_SOURCE/syntaxes/enzo.tmLanguage.json" "$ENZO_FILES/"
+  printf '%s\n' 'import "../files/enzoBracketLanguage";' >> "$SRC/apps/web/src/components/code-mirror/installedExtensions.ts"
 fi
 
 # 6. Build.
